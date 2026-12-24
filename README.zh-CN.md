@@ -1,6 +1,6 @@
 # GrokApex
 
-**简体中文** · [English](README.md)
+[English](README.md) · **简体中文**
 
 **超越可见船体：面向船舶检测的统一顶点–射线表示**
 
