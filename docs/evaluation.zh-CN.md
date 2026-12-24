@@ -6,13 +6,9 @@
 
 按首页说明下载并解压 `WakeShip.zip`。Google Drive 版本使用通用数据集划分，测试集共有 3,619 张图。[WakeShip 数据下载](../README.zh-CN.md)
 
-下方命令用于论文表 1 的评测。运行前需在数据根目录准备原实验的 `benchmark/table1/`，仓库里的[测试图片索引](../data/splits/table1_test.txt)和[验证图片索引](../data/splits/table1_val.txt)可用于直接读图。计算指标时，脚本使用 `benchmark/table1/` 下的 `splits/` 和 `labels/`，其中包括评测目标与忽略区域。这些文件需要从实验归档取得，脚本会校验文件哈希。
+下方命令用于论文表 1 的评测。运行前需从实验归档取得 `benchmark/table1/`，放到数据根目录。评测脚本会校验其中的评测目标和忽略区域。
 
 默认数据根目录为 `data/WakeShip/`，也可用 `--data /path/to/WakeShip` 指定。用 `--split val` 可切换至该协议的验证集。
-
-### 图片索引与评测标注
-
-图片索引用来确定逐张读取哪些图。评测标注用来给预测计分。以测试集为例，评测脚本用标注的船体中心判断预测是否命中，Hard 和 Full 分别计入 1,246 和 3,047 个目标。一个不属于 Hard 的清晰船只，若已在 Hard 的忽略区域中标记，且预测未命中任何 Hard 目标，检测到这条船就不计为误检。忽略区域会影响最终的 AP 和召回率。
 
 ## 评测 ApexDet
 
