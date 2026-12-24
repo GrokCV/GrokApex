@@ -11,7 +11,9 @@ import numpy as np
 
 TARGET_POINT_FIELD = 'hull_center_xy'
 TARGET_POINT_NAME = 'GT hull center'
+TABLE1_DIR = Path(__file__).resolve().parents[1] / 'data' / 'benchmark' / 'table1'
 PILOT_DIR = 'labels'
+WAKENET_PROTOCOL_SHA256 = '81622724c83668ef7836b481366e2988f3e7299d9f36f9f1a2bb31439eebfc75'
 LABEL_PROTOCOL_SHA256 = '5e7ca9e477e99486307273a4d20f8132151deecb5fdc214dfaf2c41a49812046'
 ANNOTATION_SOURCE_SHA256 = '532c742cb86091a7a6e169e85dfe04adbda840df9c751fc16716721d2162f4b6'
 
@@ -78,17 +80,23 @@ def unique_ids(items: list[dict], field: str, context: str) -> None:
     require(len(ids) == len(set(ids)), f'{context}: duplicate {field} after string conversion')
 
 
-def validate_label_package(root: Path, split: str) -> tuple[dict, dict, list[str]]:
-    protocol_path = root / PILOT_DIR / 'protocol_manifest.json'
-    require(sha256(protocol_path) == LABEL_PROTOCOL_SHA256,
-            'Label protocol SHA-256 differs from evaluator v1.3.1 lock')
+def validate_label_package(root: Path, split: str, *, split_file: Path | None = None,
+                           wakenet: bool = False) -> tuple[dict, dict, list[str]]:
+    if wakenet:
+        require(split == 'test', 'The WakeNet protocol covers only the test split')
+    label_dir = root / ('wakenet' if wakenet else PILOT_DIR)
+    protocol_path = label_dir / 'protocol_manifest.json'
+    expected_sha = WAKENET_PROTOCOL_SHA256 if wakenet else LABEL_PROTOCOL_SHA256
+    require(sha256(protocol_path) == expected_sha, 'Label protocol hash mismatch')
     protocol = json.loads(protocol_path.read_text(encoding='utf-8'))
-    require(protocol['status'] == 'pilot_heuristic_not_gold', 'Unexpected label status')
-    require(protocol.get('schema') == 'wakeship_point_manifest_pilot.v2',
-            'V-pair motion labels require manifest schema v2')
-    require(protocol['annotation_sha256'] == ANNOTATION_SOURCE_SHA256,
-            'Annotation source hash mismatch in label protocol')
-    split_file = root / 'splits' / f'{split}.txt'
+    if not wakenet:
+        require(protocol['status'] == 'pilot_heuristic_not_gold', 'Unexpected label status')
+        require(protocol.get('schema') == 'wakeship_point_manifest_pilot.v2',
+                'V-pair motion labels require manifest schema v2')
+        require(protocol['annotation_sha256'] == ANNOTATION_SOURCE_SHA256,
+                'Annotation source hash mismatch in label protocol')
+    if split_file is None:
+        split_file = root / 'splits' / f'{split}.txt'
     require(sha256(split_file) == protocol['split_sha256'][split], 'Split hash mismatch')
     names = split_file.read_text(encoding='utf-8').splitlines()
     require(len(names) == len(set(names)) == protocol['splits'][split]['images'], 'Invalid split roster')
@@ -96,13 +104,14 @@ def validate_label_package(root: Path, split: str) -> tuple[dict, dict, list[str
     for track in ('weak', 'full'):
         for kind in ('gt', 'ignore'):
             name = f'{kind}_{track}_{split}.jsonl'
-            path = root / PILOT_DIR / name
+            path = label_dir / name
             require(sha256(path) == protocol['file_sha256'][name], f'Label hash mismatch: {name}')
             files[(track, kind)] = path
     return protocol, files, names
 
 
-def load_labels(files: dict, names: list[str], protocol: dict, split: str) -> dict:
+def load_labels(files: dict, names: list[str], protocol: dict, split: str, *,
+                wakenet: bool = False) -> dict:
     tracks = {}
     for track in ('weak', 'full'):
         gt_rows = parse_jsonl(files[(track, 'gt')])
@@ -121,9 +130,12 @@ def load_labels(files: dict, names: list[str], protocol: dict, split: str) -> di
             targets = gt['targets']
             unique_ids(targets, 'target_id', f'{track} image {id_}')
             for item in targets:
-                point(item[TARGET_POINT_FIELD], TARGET_POINT_NAME)
-                require(item.get('motion_state') == 'moving',
-                        'V-paired GT must be moving; unset/stationary targets are invalid')
+                if wakenet:
+                    point(item['apex_xy'], 'GT wake apex')
+                else:
+                    point(item[TARGET_POINT_FIELD], TARGET_POINT_NAME)
+                    require(item.get('motion_state') == 'moving',
+                            'V-paired GT must be moving; unset/stationary targets are invalid')
                 if track == 'weak':require(item['hull_unresolvable'] is True, 'Invalid weak GT')
             regions = []
             for field in ('ignore_obbs', 'ignore_points', 'ignore_polygons'):
@@ -140,6 +152,8 @@ def load_labels(files: dict, names: list[str], protocol: dict, split: str) -> di
                         regions.append(('polygon', vertices, margin))
             rows[id_] = dict(image_id=id_, file_name=gt['file_name'], width=gt['width'],
                              height=gt['height'], targets=targets, regions=index_regions(regions))
+            if wakenet:
+                rows[id_]['legacy_ignore'] = ignore
             target_count += len(targets)
         require(target_count == protocol['splits'][split][f'{track}_targets'] and target_count > 0,
                 f'{track}: GT count mismatch or zero')
@@ -228,3 +242,53 @@ def ap101(kinds: np.ndarray, weights: np.ndarray, n_gt: int) -> tuple[float, np.
     mask = indices < len(envelope)
     values[mask] = envelope[indices[mask]]
     return float(values.mean()), tp, fp, precision, recall
+
+
+def _wakenet_ignore_flags(points, ignore):
+    # Apply the original WakeNet ignore predicates to a batch of points.
+    points = np.asarray(points, dtype=float).reshape(-1, 2)
+    ignored = np.zeros(len(points), dtype=bool)
+    if not len(points):
+        return ignored
+    for shape in ignore['ignore_obbs'] + ignore['ignore_polygons']:
+        corners = np.asarray(shape['polygon_xy'], dtype=float).reshape(4, 2)
+        edges = np.roll(corners, -1, axis=0) - corners
+        delta = points[:, None, :] - corners[None, :, :]
+        cross = edges[None, :, 0] * delta[:, :, 1] - edges[None, :, 1] * delta[:, :, 0]
+        inside = (cross >= -1e-9).all(1) | (cross <= 1e-9).all(1)
+        projection = np.clip((delta * edges[None]).sum(2) /
+                             np.maximum((edges * edges).sum(1), 1e-20), 0, 1)
+        distances = np.linalg.norm(delta - projection[:, :, None] * edges[None], axis=2)
+        ignored |= inside | (distances.min(1) <= float(shape['margin_px']))
+    for shape in ignore['ignore_points']:
+        distance = np.linalg.norm(points - np.asarray(shape['center_xy']), axis=1)
+        ignored |= distance <= float(shape['radius_px'])
+    return ignored
+
+
+def wakenet_image_events(row, predictions, radius):
+    # Match predictions to wake apexes under the original WakeNet protocol.
+    targets = row['targets']
+    target_ids = [str(target['target_id']) for target in targets]
+    apexes = np.asarray([target['apex_xy'] for target in targets], dtype=float).reshape(-1, 2)
+    ordered = sorted(predictions, key=lambda pred: (-pred['score'], str(pred['prediction_id'])))
+    ignored = _wakenet_ignore_flags([pred['point_xy'] for pred in ordered], row['legacy_ignore'])
+    matched = set()
+    events = []
+    for pred, in_ignore_region in zip(ordered, ignored):
+        distances = np.linalg.norm(apexes - np.asarray(pred['point_xy']), axis=1)
+        nearby = [index for index, distance in enumerate(distances) if distance <= radius]
+        available = [index for index in nearby if index not in matched]
+        if available:
+            selected = min(available, key=lambda index: (distances[index], target_ids[index]))
+            matched.add(selected)
+            kind = 'tp'
+        elif nearby:
+            kind = 'fp_duplicate'
+        elif in_ignore_region:
+            kind = 'ignored'
+        else:
+            kind = 'fp'
+        events.append(dict(score=float(pred['score']), prediction_id=str(pred['prediction_id']),
+                           kind=kind))
+    return events

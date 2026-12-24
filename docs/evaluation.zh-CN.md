@@ -6,7 +6,7 @@
 
 按首页说明下载并解压 `WakeShip.zip`。Google Drive 版本使用通用数据集划分，测试集共有 3,619 张图。[WakeShip 数据下载](../README.zh-CN.md)
 
-下方命令用于论文表 1 的评测。运行前需从实验归档取得 `benchmark/table1/`，放到数据根目录。评测脚本会校验其中的评测目标和忽略区域。
+表 1 的评测目标和忽略区域随仓库提供。下载好图像和对应模型权重后，即可运行下方命令。脚本会先校验计分文件。
 
 默认数据根目录为 `data/WakeShip/`，也可用 `--data /path/to/WakeShip` 指定。用 `--split val` 可切换至该协议的验证集。
 
@@ -31,5 +31,7 @@ Hard 在标注文件中记为 `weak`。评测脚本针对每个评测子集和�
 **AP** 在 101 个召回率水平上对插值精确率取平均。全局排序时，置信度相同的预测先按图像 ID 排序，再按预测 ID 的字符串顺序排序。
 
 **R@8 和 R@16** 分别表示在 8 和 16 像素半径下，每张图平均误检数不超过 0.1 时可以达到的最高召回率。同一置信度的预测会在同一个阈值下一起计入。
+
+WakeNet 在论文表 1 中以尾迹顶点计分。评测已有 WakeNet 点预测时，使用 `python evaluate.py --protocol wakenet --predictions output/wakenet.jsonl`。
 
 完整指标见[论文表 1](../README.zh-CN.md)。

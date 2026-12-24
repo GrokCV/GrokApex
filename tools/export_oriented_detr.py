@@ -80,7 +80,10 @@ def main():
     parser.add_argument("--predictions", type=Path, required=True)
     args = parser.parse_args()
     model = load_model(args.repo, args.weights)
-    roster = args.data / "benchmark/table1/labels" / f"gt_full_{args.split}.jsonl"
+    label_dir = Path(__file__).resolve().parents[1] / "data/benchmark/table1/labels"
+    roster = label_dir / f"gt_full_{args.split}.jsonl"
+    if not roster.is_file():
+        roster = args.data / "benchmark/table1/labels" / roster.name
     args.predictions.parent.mkdir(parents=True, exist_ok=True)
     with roster.open(encoding="utf-8") as src, args.predictions.open("x", encoding="utf-8") as out:
         for line in src:

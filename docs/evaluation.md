@@ -6,7 +6,7 @@
 
 Download and extract `WakeShip.zip` as described on the project page. The Google Drive archive uses the general dataset splits, with 3,619 test images. [WakeShip dataset](../README.md)
 
-The command below uses the paper’s Table 1 protocol. Extract the frozen `benchmark/table1/` directory from the experiment archive into the dataset root. The scorer verifies the evaluation targets and ignore regions.
+The repository includes the Table 1 evaluation targets and ignore regions. After downloading the images and the model checkpoint, run the command below. The scorer validates the evaluation files before use.
 
 The default dataset root is `data/WakeShip/`. To choose a different root, use `--data /path/to/WakeShip`. Use `--split val` for the validation split of the same protocol.
 
@@ -24,5 +24,7 @@ The export uses a single 768 × 768 RGB view, FP32, 300 queries, a confidence fl
 For each track and radius, sort predictions by decreasing score. Match to the closest unmatched hull center within the inclusive radius. An additional detection near an already matched target counts as a false positive. Only then can an unmatched detection be ignored by a designated region. The Hard track is called `weak` in the label files.
 
 AP averages interpolated precision at 101 recall levels. The global ordering breaks score ties by image ID and then the string representation of prediction ID. Recall uses the highest recall attainable with at most 0.1 false positives per image. A threshold includes all predictions tied at that score.
+
+The WakeNet row in Table 1 uses annotated wake apexes. To score existing WakeNet predictions, use `python evaluate.py --protocol wakenet --predictions output/wakenet.jsonl`.
 
 See [Table 1](../README.md) for the full results.

@@ -38,9 +38,12 @@ def check_predictions(row, reference, seen, obb):
         pe.require(row.get(field) == reference[key][field], f"{key} has inconsistent {field}")
     items = row.get("predictions")
     pe.require(isinstance(items, list) and len(items) <= 1000, f"Invalid prediction list for {key}")
-    pe.require(not row.get("truncated_by_max_det", False), f"Truncated export for {key}")
-    pe.require(row.get("candidate_count_before_max_det", len(items)) == len(items),
-               f"Candidate count mismatch for {key}")
+    candidate_count = row.get("candidate_count_before_max_det", len(items))
+    pe.require(type(candidate_count) is int and candidate_count >= 0 and
+               len(items) == min(candidate_count, 1000), f"Candidate count mismatch for {key}")
+    truncated = row.get("truncated_by_max_det", False)
+    pe.require(type(truncated) is bool and truncated == (candidate_count > 1000),
+               f"Inconsistent truncation metadata for {key}")
     pe.unique_ids(items, "prediction_id", f"Image {key}")
     for pred in items:
         pe.require(0 <= pe.finite_number(pred["score"], "score") <= 1, "Invalid confidence")
@@ -61,7 +64,7 @@ def summarize(kinds, ends, total, images):
                 ignored=int((kinds == 2).sum()))
 
 
-def score(path, labels, obb=False):
+def score(path, labels, obb=False, *, match=pe.image_events):
     reference = labels["full"]
     seen = set()
     # Store compact arrays instead of retaining six copies of every detection.
@@ -77,7 +80,7 @@ def score(path, labels, obb=False):
             key, items = check_predictions(json.loads(line), reference, seen, obb)
             block = slice(offset, offset + len(items))
             for j, (track, radius) in enumerate(TRACKS):
-                events = pe.image_events(labels[track][key], items, radius)
+                events = match(labels[track][key], items, radius)
                 if j == 0:
                     scores[block] = [e["score"] for e in events]
                     ids[block] = key
@@ -104,16 +107,28 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--weights", type=Path, help="Export ApexDet predictions before scoring")
     source.add_argument("--obb", action="store_true", help="Require the OBB polygon for every detection")
+    parser.add_argument("--protocol", choices=["table1", "wakenet"], default="table1",
+                        help="Hull-center protocol or the original WakeNet apex protocol")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    root = args.data / "benchmark/table1"
-    protocol, files, names = pe.validate_label_package(root, args.split)
-    labels = pe.load_labels(files, names, protocol, args.split)
+    wakenet = args.protocol == "wakenet"
+    if wakenet and (args.split != "test" or args.weights or args.obb):
+        parser.error("The WakeNet protocol requires existing point predictions on the test split")
+    root = pe.TABLE1_DIR
+    split_file = root.parents[1] / "splits" / f"table1_{args.split}.txt"
+    if not wakenet and not (root / pe.PILOT_DIR / "protocol_manifest.json").is_file():
+        root = args.data / "benchmark/table1"
+        split_file = None
+    protocol, files, names = pe.validate_label_package(
+        root, args.split, split_file=split_file, wakenet=wakenet
+    )
+    labels = pe.load_labels(files, names, protocol, args.split, wakenet=wakenet)
     if args.weights:
         export(args.weights, args.data / "images", labels["full"], args.predictions, args.device)
-    result = score(args.predictions, labels, args.obb)
-    result.update(split=args.split, predictions_sha256=pe.sha256(args.predictions))
+    match = pe.wakenet_image_events if wakenet else pe.image_events
+    result = score(args.predictions, labels, args.obb, match=match)
+    result.update(split=args.split, protocol=args.protocol, predictions_sha256=pe.sha256(args.predictions))
     formatted = json.dumps(result, indent=2, allow_nan=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
