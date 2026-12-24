@@ -1,54 +1,70 @@
-# ApexDet
+# GrokApex
 
-ApexDet predicts a ship apex and two directed wake rays. This release contains the original WakeShip Table 1 model from *Beyond the Visible Hull: A Unified Apex–Ray Representation for Ship Detection*.
+**Beyond the Visible Hull: A Unified Apex–Ray Representation for Ship Detection**
 
-| Checkpoint | Backbone | Parameters | Hard AP@8 | Full AP@8 |
-| --- | --- | ---: | ---: | ---: |
-| WakeShip, epoch 106 EMA | HGNetv2-B0 | 13,260,472 | 88.64 | 91.16 |
+ApexDet locates a ship with a single point and describes its wake with two directed rays. When only the hull is annotated, the ship center still supervises detection. The model receives no ray target for that instance.
 
-These are the paper's test results on WakeShip v1.3.1. AP@8 uses a localization tolerance of eight original-image pixels. The Hard and Full subsets contain 1,246 and 3,047 targets across 2,922 test images.
+[Checkpoints](https://github.com/GrokCV/GrokApex/releases) · [Evaluation protocol](docs/evaluation.md) · [Training and mixed supervision](docs/training.md) · [Model code](apexdet/models/apex_ray/model.py)
 
-## Inference
+## WakeShip results
 
-Use Python 3.11 and a compatible PyTorch 2.5.1 / torchvision 0.20.1 installation. Download the ApexDet checkpoint from [GitHub Releases](https://github.com/GrokCV/GrokApex/releases) and save it under `weights/`. From the repository root, run
+Single-view inference on the 2,922 test images in Table 1. AP is reported in percent. The distance tolerance is measured in original-image pixels.
+
+| Detector | Backbone | Parameters | Hard AP@8 | Hard AP@12 | Hard AP@16 | Full AP@8 | Full AP@12 | Full AP@16 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **ApexDet** | HGNetv2-B0 | **13.26 M** | **88.64** | **92.18** | **93.78** | **91.16** | **94.67** | **95.79** |
+| Oriented-DETR | ResNet-50 | 57.06 M | 80.02 | 82.75 | 84.33 | 91.13 | 93.58 | 94.85 |
+
+**Hard** contains the 1,246 targets whose hull outlines are difficult to resolve. **Full** includes all 3,047 wake-paired targets, including Hard. Both tracks use the same images. See [evaluation](docs/evaluation.md) for recall at 0.1 false positives per image, matching rules and the Oriented-DETR baseline.
+
+## Run ApexDet on one image
+
+Use Python 3.11 with PyTorch 2.5.1 and torchvision 0.20.1. Save the ApexDet checkpoint in `weights/` and run these commands from the repository root.
 
 ```sh
 python -m pip install -r requirements.txt
 python predict.py example.jpg --weights weights/apexdet_wakeship_table1_ema.pth
 ```
 
-Use `--device cpu` for CPU inference. Each index in the JSON arrays identifies one detection. `scores` gives its confidence, `apex` gives the ship position in original-image pixels, and `rays` gives the unordered pair of unit vectors in the resized image coordinate system. The x axis points right and the y axis points down. To draw a direction on a non-square original image, scale its x and y components by the original width and height respectively, then normalize.
+For CPU inference, append `--device cpu`. Each detection has the same index in `scores`, `apex` and `rays`. The apex is an `[x, y]` point in the original image. The rays are an unordered pair of signed unit vectors on the resized image. For a non-square original image, multiply their components by the original width and height, then normalize.
 
-The Table 1 export uses a single 768 × 768 RGB view, FP32, 300 queries, a score floor of 0.0001, and no final NMS. The 3 × 3 peak selection in AQI occurs before decoding.
+## Reproduce Table 1
 
-## From the paper to the implementation
-
-| Paper component | Implementation |
-| --- | --- |
-| ApexDet, Figure 3 | [ApexDet](apexdet/models/apex_ray/model.py) |
-| Apex-Anchored Query Initialization (AQI), §3.3 | [Dense proposal head and query initialization](apexdet/models/apex_ray/query_initialization.py) |
-| Ray-Conditioned Geometric Attention (RCGA), §3.2 | [Ray-conditioned sampling locations and attention logits](apexdet/models/apex_ray/rcga.py), [multi-scale attention aggregation](apexdet/models/dfine/dfine_decoder.py) |
-| Apex–Ray position embedding and iterative refinement | [Position embedding](apexdet/models/apex_ray/position_embedding.py), [decoder state and geometry updates](apexdet/models/apex_ray/decoder.py) |
-| Whole-instance matching and optimization, §3.4 | [WholeInstanceMatcher](apexdet/models/geometry/matcher.py), [ApexRayCriterion](apexdet/models/apex_ray/criterion.py) |
-
-In the decoder, `pred_apex` holds normalized apex positions and `pred_rays` holds the two signed unit directions per query. The dataset reader accepts the original WakeShip annotation field `arms`.
-
-## Training on the paper split
-
-Set the image and annotation paths in [the WakeShip configuration](configs/apexdet_wakeship.yml). It includes the digests of the original training and validation annotations. Provide the D-FINE-S COCO initialization as `weights/dfine_s_coco.pth` (SHA-256 `48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89`). The original training command uses
+Unpack the WakeShip images and the separate `wakeship-benchmark.tar.gz` annotation package under `data/WakeShip/`. The [benchmark package](docs/evaluation.md) provides the paper splits, training annotations and evaluation ignore regions. The general WakeShip test split contains additional images.
 
 ```sh
-python -m tools.train --device cuda --dtype float16 --eval-dtype float32 --seed 20260929 --batch-size 16 --workers 0 --epochs 120 --allow-formal --require-finite-eval
+tar -xzf wakeship-benchmark.tar.gz -C data/WakeShip
+python evaluate.py --weights weights/apexdet_wakeship_table1_ema.pth \
+  --predictions output/apexdet.jsonl --output output/apexdet_metrics.json
 ```
 
-Table 1 uses the EMA checkpoint with the highest full-validation joint apex-and-ray AP (logged as `eval_ema.VAP`, top 100 predictions). The highest value across the 120 saved epochs occurred at epoch 106. The test table uses the separate 300-query point-localization protocol described above.
+The command exports predictions and scores both tracks. Use fresh output paths. To score an existing file, omit `--weights` and specify the JSONL file with `--predictions`. The [evaluation guide](docs/evaluation.md) includes commands for both detectors.
 
-## WakeShip Table 1 checkpoints
+## Train with or without ray labels
 
-The ApexDet checkpoint, `apexdet_wakeship_table1_ema.pth`, contains only the 810 named model tensors and buffers. Load the state dictionary with `strict=True`. SHA-256 for the release asset is `89d882fe4a1e113dca867c4237313ee60b39dd4bc0111ed62ac017d5fc450ba6`.
+| Configuration | Training supervision | Input |
+| --- | --- | --- |
+| [ApexDet, Table 1](configs/apexdet_wakeship.yml) | Wake-paired points and rays | 768 × 768 |
+| [Mixed supervision](configs/apexdet_mixed.yml) | Points for all eligible hulls, rays where available | 768 × 768 |
+| [Mixed supervision, 640](configs/apexdet_mixed_640.yml) | Same training annotations at a different resolution | 640 × 640 |
 
-Owners of the original training checkpoint can also export its EMA tensors with `python -m tools.convert_checkpoint checkpoint_epoch106.pth converted.pth`. The converter checks the source digest and maps module names without changing tensor values.
+For hull-only instances, `ray_valid: false` removes the ray term from Hungarian matching, the decoder losses at every layer and the dense proposal loss. Classification and position supervision remain active. See [training](docs/training.md) for commands, data formats and checkpoint selection. The two reference checkpoints cover Table 1. The mixed configurations are provided for training. The 640-pixel variant has not been validated against Table 7.
 
-The Oriented-DETR baseline asset, `oriented_detr_wakeship_table1_epoch45.pth`, contains the model state under `model`. Use the author's 4-scale ResNet-50 model with 900 queries and set `num_classes=1` for WakeShip. The epoch-45 checkpoint gives 80.02 Hard AP@8 and 91.13 Full AP@8.
+## Paper to code
 
-The implementation builds on D-FINE and RT-DETR. Upstream notices are preserved in the source and [license](LICENSE).
+| Component | Implementation |
+| --- | --- |
+| ApexDet | [Model](apexdet/models/apex_ray/model.py) · [Decoder](apexdet/models/apex_ray/decoder.py) |
+| Ray-Conditioned Geometric Attention (RCGA) | [Sampling and attention](apexdet/models/apex_ray/rcga.py) · [Aggregation](apexdet/models/dfine/dfine_decoder.py) |
+| Apex-Anchored Query Initialization (AQI) | [Dense proposals and query initialization](apexdet/models/apex_ray/query_initialization.py) |
+| Apex–Ray geometry | [Position embedding](apexdet/models/apex_ray/position_embedding.py) · [Ray distances](apexdet/models/geometry/geometry.py) |
+| Whole-instance optimization | [Matcher](apexdet/models/geometry/matcher.py) · [Losses](apexdet/models/apex_ray/criterion.py) · [Supervision masks](apexdet/models/geometry/supervision.py) |
+
+## Checkpoints and credits
+
+| File | Selection |
+| --- | --- |
+| `apexdet_wakeship_table1_ema.pth` | Epoch 106 EMA, highest validation joint AP |
+| `oriented_detr_wakeship_table1_epoch45.pth` | Epoch 45, four-scale baseline with 900 queries |
+
+Verify the [file checksums](docs/evaluation.md) before loading. The implementation builds on D-FINE and RT-DETR. Upstream notices are preserved in the source and [license](LICENSE). The baseline exporter uses the [Oriented-DETR](https://github.com/zhaozeyang108/Oriented-DETR) implementation.

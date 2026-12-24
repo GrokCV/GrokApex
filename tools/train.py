@@ -1,4 +1,4 @@
-"""Train and validate the WakeShip Table 1 ApexDet model."""
+"""Train and validate ApexDet with wake-only or mixed supervision."""
 from __future__ import annotations
 
 import argparse
@@ -1377,7 +1377,7 @@ def _full_eval(cfg, model, criterion, device, dtype, max_batches=None, endpoint_
         "predictions": negative_fp03, "images": negative_images_fp03,
     }
     if cfg.yaml_cfg.get("data_protocol", {}).get("type") in {
-        "wakeship_table1", "swim_full_native_v_wake_obb", "portable_v_native",
+        "wakeship_table1", "wakeship_mixed", "swim_full_native_v_wake_obb", "portable_v_native",
     }:
         metrics["size_diagnostics"] = {
             "status": "unavailable",
@@ -1408,7 +1408,7 @@ def run(args):
     training_protocol = cfg.yaml_cfg.get("apexdet_training", {}).get("training_protocol")
     ablation_spec = _native_ablation_spec(cfg)
     allowed_protocols = {
-        "native_s3", "task33_strict_common_subset", "wakeship_table1",
+        "native_s3", "task33_strict_common_subset", "wakeship_mixed", "wakeship_table1",
         "swim_full_native_v_wake_obb", NATIVE_ABLATION_PROTOCOL,
     }
     if training_protocol not in allowed_protocols:
@@ -1420,8 +1420,8 @@ def run(args):
     data_identity = _resolve_data_protocol(cfg)
     if training_protocol == "task33_strict_common_subset" and data_identity["type"] != training_protocol:
         raise RuntimeError("Task33 training marker does not match its data protocol")
-    if training_protocol == "wakeship_table1" and data_identity["type"] != training_protocol:
-        raise RuntimeError("extended SWIM training marker does not match its data protocol")
+    if training_protocol in {"wakeship_table1", "wakeship_mixed"} and data_identity["type"] != training_protocol:
+        raise RuntimeError("WakeShip training marker does not match its data protocol")
     if training_protocol == "swim_full_native_v_wake_obb" and data_identity["type"] != training_protocol:
         raise RuntimeError("full SWIM wake-OBB training marker does not match its data protocol")
     model = cfg.model.to(device)
@@ -1622,7 +1622,7 @@ def run(args):
             "model_selection": (
                 "final-epoch EMA at the common training budget; no validation-best selection"
                 if data_identity["type"] in {
-                    "task33_strict_common_subset", "wakeship_table1",
+                    "task33_strict_common_subset", "wakeship_mixed",
                     "swim_full_native_v_wake_obb", "portable_v_native",
                 }
                 else "maximum full-val EMA VAP in evaluation_dtype; exact ties choose earlier epoch"
@@ -1645,7 +1645,10 @@ def run(args):
                 **data_identity,
                 "full_validation": "v3_joint_gaussian, num_top_queries=100, max_predictions=100",
                 "apex_localization": "apex_point_eval.v1; original-image radii=8,16 pixels; score>=0.3 for operating-point precision/recall; max_predictions=100",
-                "comparison_endpoint": "final-epoch EMA at the common training budget",
+                "comparison_endpoint": (
+                    "maximum full-validation EMA VAP" if training_protocol == "wakeship_table1"
+                    else "final-epoch EMA at the common training budget"
+                ),
                 "candidate_recall": (
                     "fixed 20x15 V-reference grid coverage, radius=16 original-image pixels; constant placeholder scores carry no rank"
                     if ablation_spec["variant"] == "fixed_reference"
@@ -1677,6 +1680,18 @@ def run(args):
             runtime_contract,
             criterion=criterion,
         )
+        # Keep a tensor-only inference export separate from the resumable checkpoint.
+        if training_protocol in {"wakeship_table1", "wakeship_mixed"}:
+            selected = epoch + 1
+            if training_protocol == "wakeship_table1":
+                candidates = [r for r in epoch_rows if r["epoch"] > 0 and r.get("eval_ema")
+                              and math.isfinite(r["eval_ema"]["VAP"])]
+                selected = max(candidates, key=lambda r: r["eval_ema"]["VAP"])["epoch"] if candidates else None
+            if selected == epoch + 1:
+                temporary = output / "ema.pth.tmp"
+                torch.save(ema.module.state_dict(), temporary)
+                os.replace(temporary, output / "ema.pth")
+            report["inference_ema_epoch"] = selected
         report["checkpoint"] = {"path": str(checkpoint_path), "sha256": sha256(checkpoint_path)}
         _atomic_write_json(output / "epoch_progress.json", report)
         _publish_run_state(

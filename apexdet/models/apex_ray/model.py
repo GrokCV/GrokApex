@@ -368,9 +368,6 @@ class ApexDet(DistributionalApexRegressor):
         self.candidate_content_detach = bool(candidate_content_detach)
         self.wake_obb_enabled = bool(wake_obb_enabled)
         self.ablation = str(ablation)
-        self._debug_gt_geometry = False
-        self._debug_geometry_noise_px = 4.0
-        self._debug_geometry_noise_deg = 5.0
         self.apex_ray_position_embedding = ApexRayPositionEmbedding()
         self._install_geometry_samplers()
         self.num_queries = 300
@@ -486,8 +483,6 @@ class ApexDet(DistributionalApexRegressor):
                     candidates["rays"] = candidates["apex"].new_tensor(
                         [[-component, component], [component, component]]
                     ).reshape(1, 1, 2, 2).expand(inputs.shape[0], self.num_queries, -1, -1)
-            if self._debug_gt_geometry and targets is not None:
-                candidates = self._replace_candidates_with_noisy_gt(candidates, targets)
             outputs = self.base_model.decoder(
                 features,
                 candidates,
@@ -528,43 +523,6 @@ class ApexDet(DistributionalApexRegressor):
             for auxiliary, v_output in zip(outputs["aux_outputs"], decoded[:-1]):
                 auxiliary.update(v_output)
         return outputs
-
-    def _replace_candidates_with_noisy_gt(self, candidates, targets):
-        """Diagnostic-only candidate geometry override used by overfit tests."""
-        apex = candidates["apex"].clone()
-        rays = candidates["rays"].clone()
-        scores = candidates["scores"].clone()
-        noise_px = float(self._debug_geometry_noise_px)
-        noise_degrees = float(self._debug_geometry_noise_deg)
-        for batch_index, target in enumerate(targets):
-            count = min(int(len(target["labels"])), apex.shape[1])
-            if count == 0:
-                continue
-            size = target["orig_size"].to(device=apex.device, dtype=apex.dtype)
-            target_apex = target["apex"].to(device=apex.device, dtype=apex.dtype)
-            if target.get("apex_normalized", False):
-                normalized_apex = target_apex
-            else:
-                normalized_apex = target_apex / size
-            normalized_apex = normalized_apex[:count]
-            noise = torch.randn_like(normalized_apex)
-            noise = noise * (noise_px / size.clamp_min(1.0))
-            apex[batch_index, :count] = (normalized_apex + noise).clamp(0.0, 1.0)
-            target_arms = target["rays"].to(device=rays.device, dtype=rays.dtype)[:count]
-            angles = torch.randn(count, 2, device=rays.device, dtype=rays.dtype)
-            angles = angles * (noise_degrees * torch.pi / 180.0)
-            cosines, sines = angles.cos(), angles.sin()
-            x = target_arms[..., 0]
-            y = target_arms[..., 1]
-            rotated = torch.stack(
-                (x * cosines - y * sines, x * sines + y * cosines), dim=-1
-            )
-            rays[batch_index, :count] = rotated
-            scores[batch_index, :count] = 1.0
-        candidates["apex"] = apex.detach()
-        candidates["rays"] = rays.detach()
-        candidates["scores"] = scores.detach()
-        return candidates
 
     _NATIVE_ALLOWED_MISSING_PREFIXES = (
         "apex_proposal_head.",

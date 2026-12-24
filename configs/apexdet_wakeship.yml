@@ -10,7 +10,7 @@ train_dataloader:
   dataset:
     type: WakeShipDetection
     img_folder: data/WakeShip/images
-    ann_file: data/WakeShip/annotations/instances_train.json
+    ann_file: data/WakeShip/benchmark/table1/training/instances_train.json
     return_masks: false
     transforms:
       type: VCompose
@@ -50,7 +50,7 @@ val_dataloader:
   dataset:
     type: WakeShipDetection
     img_folder: data/WakeShip/images
-    ann_file: data/WakeShip/annotations/instances_val.json
+    ann_file: data/WakeShip/benchmark/table1/training/instances_val.json
     return_masks: false
     transforms:
       type: VCompose
@@ -269,7 +269,7 @@ apexdet_training:
 data_protocol:
   type: wakeship_table1
   annotation_sha256:
-    train: 97c1d55f0ecfa6f125b0cebb1a810b224209195d5ac36498e2f74b393bf0286c
-    val: 6e52fdebbd6e7d2f7772375774b6304de738144765b0a00432d53352a255f729
+    train: ea955ad52eec4eb4ee86fb49c194213793759bc5afaafe6b8d47d7efb1d31f0a
+    val: db696d1fbd851b0c95268b7d422c63502a95cb3d077c45eee204f5e9808afb18
 device: cuda
 seed: 20260929

@@ -1,0 +1,40 @@
+# Resolution variant for mixed supervision. The annotation split is unchanged.
+__include__: [apexdet_mixed.yml]
+exp_name: wakeship_mixed_640
+output_dir: output/apexdet_mixed_640
+eval_spatial_size: [640, 640]
+train_dataloader:
+  collate_fn:
+    base_size: 640
+  dataset:
+    transforms:
+      ops:
+      - type: VRandomPhotometricDistort
+        p: 0.5
+      - type: VRandomHorizontalFlip
+        p: 0.5
+      - type: VResize
+        size:
+        - 640
+        - 640
+      - type: VConvertPILImage
+        dtype: float32
+        scale: true
+      - type: VConvertBoxes
+        fmt: cxcywh
+        normalize: true
+val_dataloader:
+  dataset:
+    transforms:
+      ops:
+      - type: VResize
+        size:
+        - 640
+        - 640
+      - type: VConvertPILImage
+        dtype: float32
+        scale: true
+      - type: VConvertBoxes
+        fmt: cxcywh
+        normalize: true
+      policy: null

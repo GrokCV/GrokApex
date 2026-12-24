@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from ..geometry.supervision import ray_mask
 
 import torch
 
@@ -115,6 +116,7 @@ def generate_dense_targets(
         if boxes is None:
             boxes = torch.empty((0, 4), device=device, dtype=dtype)
         target_arms = target.get("rays", torch.empty((0, 2, 2), device=device, dtype=dtype))
+        valid = ray_mask(target)
         cells = defaultdict(list)
         for gi in range(len(apex)):
             cell, frac = normalized_apex_to_grid(apex[gi], (h, w))
@@ -144,7 +146,7 @@ def generate_dense_targets(
             offset[bi, :, iy, ix] = frac
             rays[bi, :, iy, ix] = target_arms[gi].reshape(-1)
             offset_mask[bi, 0, iy, ix] = 1
-            arm_mask[bi, 0, iy, ix] = 1
+            arm_mask[bi, 0, iy, ix] = valid[gi]
         audit.append({"image_id": examples[0] if examples else int(target.get("image_id", torch.tensor([-1]))[0]),
                       "gt_count": len(apex), "cell_collisions": collisions,
                       "collision_instances": collision_instances, "example_image_ids": examples})

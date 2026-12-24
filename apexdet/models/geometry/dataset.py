@@ -55,7 +55,7 @@ def _left_multiply_affine(target: dict, affine: torch.Tensor) -> None:
 def _filter_instances(target: dict, keep: torch.Tensor) -> None:
     count = int(keep.numel())
     for key in (
-        "boxes", "labels", "area", "iscrowd", "apex", "rays", "v_valid",
+        "boxes", "labels", "area", "iscrowd", "apex", "rays", "v_valid", "ray_valid",
         "wake_obb", "wake_obb_corners", "wake_obb_valid",
     ):
         value = target.get(key)
@@ -221,8 +221,17 @@ class WakeShipDetection(CocoDetection):
                 dtype=torch.int64,
             )
         apex = torch.as_tensor([obj.get("apex", [float("nan"), float("nan")]) for obj in annotations], dtype=torch.float32).reshape(-1, 2)
-        rays = torch.as_tensor([obj.get("rays", obj.get("arms", [[float("nan")] * 2] * 2)) for obj in annotations], dtype=torch.float32).reshape(-1, 2, 2)
-        v_valid = torch.as_tensor([bool(obj.get("v_valid", False)) for obj in annotations], dtype=torch.bool)
+        # A hull-only annotation has a valid apex and no supervised directions.
+        # Fill its two tensor slots with finite vectors for geometric transforms.
+        ray_flags = [obj.get("ray_valid", obj.get("arm_valid", obj.get("v_valid", True)))
+                     for obj in annotations]
+        if not all(isinstance(flag, bool) for flag in ray_flags):
+            raise ValueError("ray_valid must be boolean")
+        ray_valid = torch.tensor(ray_flags, dtype=torch.bool)
+        directions = [obj.get("rays", obj.get("arms")) if flag else [[1., 0.], [0., 1.]]
+                      for obj, flag in zip(annotations, ray_flags)]
+        rays = torch.as_tensor(directions, dtype=torch.float32).reshape(-1, 2, 2)
+        v_valid = torch.tensor([obj.get("v_valid", flag) for obj, flag in zip(annotations, ray_flags)], dtype=torch.bool)
         wake_obb_values = []
         wake_obb_corners_values = []
         wake_obb_valid_values = []
@@ -267,7 +276,7 @@ class WakeShipDetection(CocoDetection):
         keep = finite & positive_area & nonzero_arms & in_bounds
         if not self.apex_ray:
             keep = keep & v_valid
-        if len(annotations) and not bool(keep.all()) and not self.apex_ray:
+        if len(annotations) and not bool(keep.all()):
             bad_ids = [annotations[i].get("id") for i in torch.where(~keep)[0].tolist()]
             raise ValueError(f"invalid V annotations in image {image_id}: {bad_ids}")
         if enable_wake_obb and len(annotations) and not bool(wake_obb_valid[keep].all()):
@@ -282,6 +291,10 @@ class WakeShipDetection(CocoDetection):
             "apex": apex,
             "rays": rays,
             "v_valid": v_valid,
+            "ray_valid": ray_valid[keep],
+            "ignore_polygons_original": torch.as_tensor(
+                image_info.get("ignore_polygons", []), dtype=torch.float32
+            ).reshape(-1, 4, 2),
             "area": torch.as_tensor([obj.get("area", 0.0) for obj in annotations], dtype=torch.float32)[keep],
             "iscrowd": torch.as_tensor([obj.get("iscrowd", 0) for obj in annotations], dtype=torch.int64)[keep],
             "image_id": torch.as_tensor([image_id], dtype=torch.int64),

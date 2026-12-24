@@ -1,0 +1,13 @@
+# Historical mixed-supervision control. Validation remains wake-only.
+__include__: [apexdet_wakeship.yml]
+output_dir: output/apexdet_mixed
+exp_name: wakeship_mixed_768
+train_dataloader:
+  dataset:
+    ann_file: data/WakeShip/benchmark/mixed/instances_train.json
+apexdet_training:
+  training_protocol: wakeship_mixed
+data_protocol:
+  type: wakeship_mixed
+  annotation_sha256:
+    train: 011c5f2664bea0e785bf18db1661f015424652e25764903677c6cb9e39056cee

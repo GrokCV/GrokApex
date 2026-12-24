@@ -9,6 +9,7 @@ import torchvision
 import re
 
 from ...core import register
+from ..geometry.supervision import has_regions, inside_ignored, ray_mask
 from ..geometry.geometry import inverse_sigmoid, unordered_ray_distance
 from ..dense_supervision.criterion import DenseCenterVCriterion
 from ..apex_regression.distribution import (
@@ -140,6 +141,11 @@ class ApexRayCriterion(nn.Module):
         loss = torchvision.ops.sigmoid_focal_loss(
             logits, one_hot, alpha=0.25, gamma=2.0, reduction="none"
         )
+        if has_regions(targets):
+            for batch, target in enumerate(targets):
+                ignore = inside_ignored(outputs["pred_apex"][batch], target)
+                ignore[indices[batch][0].to(logits.device)] = False
+                loss[batch, ignore] = 0
         return loss.mean(1).sum() * logits.shape[1] / self._num_targets(targets)
 
     def _v_losses(self, outputs, targets, suffix="", indices=None):
@@ -155,10 +161,16 @@ class ApexRayCriterion(nn.Module):
         target_arms = self._target_values(targets, indices, "rays", predicted_arms.device)
         normalizer = self._num_targets(targets)
         apex_loss = F.smooth_l1_loss(predicted_apex, target_apex, reduction="none").sum() / normalizer
-        arm_distance, _ = unordered_ray_distance(predicted_arms, target_arms)
+        valid = torch.cat([ray_mask(t)[idx] for t, (_, idx) in zip(targets, indices)])
+        valid = valid.to(predicted_arms.device)
+        if valid.any():
+            distance, _ = unordered_ray_distance(predicted_arms[valid], target_arms[valid])
+            arm_loss = distance.sum() / valid.sum()
+        else:
+            arm_loss = predicted_arms.float().sum() * 0.0
         return {
             f"loss_apex{suffix}": apex_loss * self.apex_weight,
-            f"loss_arm{suffix}": arm_distance.sum() / normalizer * self.arm_weight,
+            f"loss_arm{suffix}": arm_loss * self.arm_weight,
         }
 
     def _wake_obb_loss(self, outputs, targets, indices):

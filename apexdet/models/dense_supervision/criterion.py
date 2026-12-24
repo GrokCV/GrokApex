@@ -9,6 +9,7 @@ import torch.nn.functional as F
 from ...core import register
 from ..geometry.geometry import safe_normalize, unordered_ray_distance
 from .targets import generate_dense_targets
+from ..geometry.supervision import has_regions, inside_ignored
 
 
 @register()
@@ -26,7 +27,7 @@ class DenseCenterVCriterion(nn.Module):
         self.r_fixed = None if r_fixed is None else int(r_fixed)
 
     @staticmethod
-    def modified_focal(logits, gt):
+    def modified_focal(logits, gt, ignore=None):
         # Keep the focal arithmetic in fp32 under CUDA AMP.  In fp16,
         # ``1 - 1e-4`` rounds to exactly 1.0, so a saturated prediction can
         # produce log(0) and then 0 * inf -> NaN.  The full 160x160 negative
@@ -39,6 +40,8 @@ class DenseCenterVCriterion(nn.Module):
         neg = (1 - gt).pow(4)
         pos_loss = -(pred.log()) * (1 - pred).pow(2) * pos
         neg_loss = -((1 - pred).log()) * pred.pow(2) * neg * (1 - pos)
+        if ignore is not None:
+            neg_loss = neg_loss.masked_fill(ignore, 0)
         num_pos = pos.sum().clamp_min(1.0)
         return (pos_loss.sum() + neg_loss.sum()) / num_pos
 
@@ -53,7 +56,14 @@ class DenseCenterVCriterion(nn.Module):
             r_fixed=self.r_fixed,
         )
         heatmap_gt = dense_targets["heatmap"].to(outputs["pred_heatmap"].dtype)
-        hm = self.modified_focal(outputs["pred_heatmap"], heatmap_gt)
+        ignore = None
+        if has_regions(targets):
+            h, w = size
+            y, x = torch.meshgrid(torch.arange(h, device=heatmap_gt.device),
+                                  torch.arange(w, device=heatmap_gt.device), indexing="ij")
+            grid = torch.stack(((x + 0.5) / w, (y + 0.5) / h), dim=-1)
+            ignore = torch.stack([inside_ignored(grid, t) for t in targets])[:, None]
+        hm = self.modified_focal(outputs["pred_heatmap"], heatmap_gt, ignore)
         mask = dense_targets["offset_mask"].to(torch.float32)
         denom = mask.sum().clamp_min(1.0)
         pred_off = outputs["pred_offset"].float()
@@ -65,7 +75,7 @@ class DenseCenterVCriterion(nn.Module):
         valid = arm_mask.permute(0, 2, 3, 1).reshape(-1).bool()
         if valid.any():
             arm_dist, _ = unordered_ray_distance(pred_arm[valid], gt_arm[valid])
-            arm = arm_dist.sum() / denom
+            arm = arm_dist.sum() / arm_mask.sum().clamp_min(1.0)
         else:
             # Keep the zero branch connected to the prediction graph without
             # reducing a potentially large fp16 tensor.  The latter can

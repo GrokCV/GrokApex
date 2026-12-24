@@ -12,6 +12,7 @@ from scipy.optimize import linear_sum_assignment
 from ...core import register
 from ..dfine.box_ops import box_cxcywh_to_xyxy, generalized_box_iou
 from .geometry import pairwise_unordered_arm_cost
+from .supervision import ray_mask
 
 
 @register()
@@ -87,6 +88,8 @@ class WholeInstanceMatcher(nn.Module):
             rays = pairwise_unordered_arm_cost(
                 outputs["pred_rays"].flatten(0, 1), target_arms
             )
+            valid = torch.cat([ray_mask(t) for t in targets]).to(rays.device)
+            rays = rays.masked_fill(~valid[None, :], 0)
             cost = self.cost_class * classification + self.cost_apex * apex + self.cost_ray * rays
             if not self.apex_ray:
                 boxes = outputs["pred_boxes"].flatten(0, 1)
