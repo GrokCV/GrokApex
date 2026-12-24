@@ -1,10 +1,16 @@
 # GrokApex
 
+[简体中文](README.zh-CN.md) · **English**
+
 **Beyond the Visible Hull: A Unified Apex–Ray Representation for Ship Detection**
 
 ApexDet locates a ship with a single point and describes its wake with two directed rays. When only the hull is annotated, the ship center still supervises detection. The model receives no ray target for that instance.
 
 [Checkpoints](https://github.com/GrokCV/GrokApex/releases) · [Evaluation protocol](docs/evaluation.md) · [Training and mixed supervision](docs/training.md) · [Model code](apexdet/models/apex_ray/model.py)
+
+[![ApexDet architecture showing AQI and RCGA](assets/apexdet-overview.png)](assets/apexdet-overview.png)
+
+*Figure 3. AQI initializes candidate ship locations and ray pairs. RCGA samples features near each apex and along its rays as the decoder refines the geometry.*
 
 ## WakeShip results
 
@@ -16,6 +22,17 @@ Single-view inference on the 2,922 test images in Table 1. AP is reported in per
 | Oriented-DETR | ResNet-50 | 57.06 M | 80.02 | 82.75 | 84.33 | 91.13 | 93.58 | 94.85 |
 
 **Hard** contains the 1,246 targets whose hull outlines are difficult to resolve. **Full** includes all 3,047 wake-paired targets, including Hard. Both tracks use the same images. See [evaluation](docs/evaluation.md) for recall at 0.1 false positives per image, matching rules and the Oriented-DETR baseline.
+
+## Detection examples
+
+Four scenes from Figure 6. The yellow square in each overview marks the area enlarged to its right. Green boxes show Oriented-DETR predictions. Green points and rays show ApexDet predictions. A dashed red circle marks a missed ship. Select an image to enlarge it.
+
+| Scene and crop | Ground truth | Oriented-DETR | ApexDet |
+| :---: | :---: | :---: | :---: |
+| [![Neighboring vessels · Scene and crop](assets/wakeship/scene-1.png)](assets/wakeship/scene-1.png) | [![Neighboring vessels · Ground truth](assets/wakeship/annotation-1.png)](assets/wakeship/annotation-1.png) | [![Neighboring vessels · Oriented-DETR](assets/wakeship/oriented-detr-1.png)](assets/wakeship/oriented-detr-1.png) | [![Neighboring vessels · ApexDet](assets/wakeship/apexdet-1.png)](assets/wakeship/apexdet-1.png) |
+| [![White water · Scene and crop](assets/wakeship/scene-2.png)](assets/wakeship/scene-2.png) | [![White water · Ground truth](assets/wakeship/annotation-2.png)](assets/wakeship/annotation-2.png) | [![White water · Oriented-DETR](assets/wakeship/oriented-detr-2.png)](assets/wakeship/oriented-detr-2.png) | [![White water · ApexDet](assets/wakeship/apexdet-2.png)](assets/wakeship/apexdet-2.png) |
+| [![Curved wake · Scene and crop](assets/wakeship/scene-3.png)](assets/wakeship/scene-3.png) | [![Curved wake · Ground truth](assets/wakeship/annotation-3.png)](assets/wakeship/annotation-3.png) | [![Curved wake · Oriented-DETR](assets/wakeship/oriented-detr-3.png)](assets/wakeship/oriented-detr-3.png) | [![Curved wake · ApexDet](assets/wakeship/apexdet-3.png)](assets/wakeship/apexdet-3.png) |
+| [![Faint wake · Scene and crop](assets/wakeship/scene-4.png)](assets/wakeship/scene-4.png) | [![Faint wake · Ground truth](assets/wakeship/annotation-4.png)](assets/wakeship/annotation-4.png) | [![Faint wake · Oriented-DETR](assets/wakeship/oriented-detr-4.png)](assets/wakeship/oriented-detr-4.png) | [![Faint wake · ApexDet](assets/wakeship/apexdet-4.png)](assets/wakeship/apexdet-4.png) |
 
 ## Run ApexDet on one image
 

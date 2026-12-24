@@ -1,5 +1,7 @@
 # WakeShip point evaluation
 
+[简体中文](evaluation.zh-CN.md) · **English** · [GrokApex](../README.md)
+
 Run commands from the project root. Unpack the numbered WakeShip images and the benchmark package under the same root. The benchmark archive contains annotations only.
 
 ```text

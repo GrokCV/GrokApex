@@ -1,6 +1,12 @@
 # Training ApexDet
 
-All commands run from the repository root. Install the packages in `requirements.txt` and prepare [the WakeShip files](evaluation.md). Put the D-FINE-S COCO initialization in `weights/dfine_s_coco.pth`. The training script checks its SHA-256 digest, `48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89`.
+[简体中文](training.zh-CN.md) · **English** · [GrokApex](../README.md)
+
+All commands run from the repository root. Install the packages in `requirements.txt` and prepare [the WakeShip files](evaluation.md). Put the D-FINE-S COCO initialization in `weights/dfine_s_coco.pth`. The training script checks its SHA-256 digest.
+
+```text
+48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89
+```
 
 ## WakeShip Table 1
 
