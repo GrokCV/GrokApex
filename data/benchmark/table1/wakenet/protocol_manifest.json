@@ -1,0 +1,20 @@
+{
+  "schema": "wakeship_wakenet_apex_table1.v1",
+  "target_point": "apex_xy",
+  "split_sha256": {
+    "test": "ba73b7689d4d8800d78b918fb150d9748d1fb6a2f00abd2a42c66aaa85c4de1f"
+  },
+  "file_sha256": {
+    "gt_full_test.jsonl": "91167cae52442c0a92ace9cd1e5d3dad59bb7ca2102dee7c1f9808eb500b085c",
+    "gt_weak_test.jsonl": "fb2c23a2c7c54b6e7e6c30ad3a243d3a1cca17699a87c27fbcdd96e68328e574",
+    "ignore_full_test.jsonl": "85d18f4c280b99c1152a74ac2d93969fdf1030174565df921c78aec9c22478d8",
+    "ignore_weak_test.jsonl": "2e95b53388308b62e72ccbc47c286eb6769effd8e6c2b903279c52c12117b9df"
+  },
+  "splits": {
+    "test": {
+      "images": 2922,
+      "weak_targets": 1246,
+      "full_targets": 3046
+    }
+  }
+}

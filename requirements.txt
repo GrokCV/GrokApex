@@ -1,0 +1,12 @@
+torch==2.5.1
+torchvision==0.20.1
+faster-coco-eval>=1.6.6
+PyYAML
+tensorboard
+scipy
+calflops
+transformers
+loguru
+matplotlib
+Pillow
+numpy

@@ -1,0 +1,3 @@
+# These manifests and image lists are validated by SHA-256.
+data/benchmark/table1/** -text
+data/splits/table1_*.txt -text

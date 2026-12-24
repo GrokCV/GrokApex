@@ -1,0 +1,96 @@
+{
+  "schema": "wakeship_point_manifest_pilot.v2",
+  "status": "pilot_heuristic_not_gold",
+  "dataset_name": "WakeShip",
+  "annotation_sha256": "532c742cb86091a7a6e169e85dfe04adbda840df9c751fc16716721d2162f4b6",
+  "image_coordinates": "original_pixel_xy",
+  "target_point": "paired vessel OBB center; V apex retained as pairing provenance",
+  "tracks": {
+    "weak": "V-paired hulls with hull_unresolvable=true; motion_state=moving",
+    "full": "all V-paired hulls; motion_state=moving"
+  },
+  "pairing": {
+    "method": "nearest_center_proposal_then_shortest_conflict_winner",
+    "historical_links": "preserve existing nested directed_v to hull links; do not reassign or apply distance gate",
+    "new_links": "same image, nearest eligible hull only; conflict loser is ignored, never moved to second-nearest hull",
+    "max_distance_px": "max(32.0, 1.5 * max(obb_width_px, obb_height_px))",
+    "gate_scope": "new heuristic links only, independent of evaluation radii 8/16",
+    "one_to_one": true,
+    "nearest_hull_tie": "lexicographic hull_id",
+    "same_hull_conflict_tie": "distance then lexicographic v_id",
+    "orphan_v_policy": "ignore point circle; malformed apex uses geometry envelope plus margin",
+    "orphan_point_radius_px": 16.0
+  },
+  "ignore": {
+    "orphan_v": "fixed circle around orphan V apex",
+    "orphan_v_radius_px": 16.0,
+    "non_target_hull": "point-to-polygon Euclidean distance <= margin; 0 inside. Apply after target matching and duplicate-FP checks",
+    "obb_margin_px": 8.0,
+    "non_target_paired_v": "also ignore circle at non-target apex, radius 16; identical GT regions for OBB and V methods",
+    "malformed_v": "axis-aligned envelope of provided polyline, Euclidean margin 8",
+    "point_predicate": "Euclidean distance <= radius_px; boundaries included",
+    "keep_all_images_in_fppi_denominator": true,
+    "evaluation_point": "predicted OBB center for OBB models, predicted apex for V models"
+  },
+  "outputs": {
+    "gt_weak": "gt_weak_{val,test}.jsonl",
+    "gt_full": "gt_full_{val,test}.jsonl",
+    "ignore_weak": "ignore_weak_{val,test}.jsonl",
+    "ignore_full": "ignore_full_{val,test}.jsonl"
+  },
+  "limitations": "Frozen automatic nearest-center pilot labels, not individually human-verified links. Do not use model predictions to revise these labels.",
+  "motion_policy": "a hull with a retained V pair is moving; an unpaired hull is stationary; source motion_state is audit provenance only",
+  "purpose": "WakeShip Table 1 validation and test point benchmark",
+  "source_annotation_rows": 114564,
+  "source_no_visible_hull_manifest_sha256": null,
+  "source_no_visible_hull_images": 0,
+  "generator_sha256": "184af9fb91f1a316321e218ef702dc488cbd2fde3bfff245d7a7afa6fb038720",
+  "split_sha256": {
+    "val": "9ebb8b7d63d4764a210f2c66e67f931d91a0062acb0344f9ba61ba9f181dc9c9",
+    "test": "ba73b7689d4d8800d78b918fb150d9748d1fb6a2f00abd2a42c66aaa85c4de1f"
+  },
+  "splits": {
+    "val": {
+      "images": 2922,
+      "weak_targets": 1202,
+      "full_targets": 3081,
+      "weak_ignore_obbs": 12423,
+      "full_ignore_obbs": 10544,
+      "weak_ignore_points": 1903,
+      "full_ignore_points": 24,
+      "matched_pairs": 3081,
+      "orphan_v_records": 24,
+      "orphan_reasons": {
+        "conflict_hull_already_assigned": 2,
+        "no_eligible_hull": 5,
+        "no_hull_within_distance_gate": 17
+      }
+    },
+    "test": {
+      "images": 2922,
+      "weak_targets": 1246,
+      "full_targets": 3047,
+      "weak_ignore_obbs": 12050,
+      "full_ignore_obbs": 10249,
+      "weak_ignore_points": 1822,
+      "full_ignore_points": 21,
+      "matched_pairs": 3047,
+      "orphan_v_records": 21,
+      "orphan_reasons": {
+        "conflict_hull_already_assigned": 1,
+        "no_eligible_hull": 5,
+        "no_hull_within_distance_gate": 15
+      }
+    }
+  },
+  "file_sha256": {
+    "gt_full_test.jsonl": "ec48202874f2944b6f72efba39afef75d9e1e11feff77b876ff39ce62569807b",
+    "gt_full_val.jsonl": "b52294d6b02ff4142bf63db01b37e1d44631cfe0d232789bd10f605519703a19",
+    "gt_weak_test.jsonl": "676569b76e5cdfb2faf932d927c18495d046bdfe8d98aa87c814098f297708af",
+    "gt_weak_val.jsonl": "450bce7a93539d0a64f3fa228992856c775b0e99d59e9ceabfe395fd46be9f82",
+    "ignore_full_test.jsonl": "18b4351eb71f096d6759bc0c9ec6706ccc1a6e1a238c170046ad5c4a53c96e4f",
+    "ignore_full_val.jsonl": "0577867ae293eb9bcd47b5d4f7b0265c49e082963c004c20b05404e2424bc234",
+    "ignore_weak_test.jsonl": "d39ae4ddda00d859a9164da6871872503641428f2ed5176b3036732055bfd426",
+    "ignore_weak_val.jsonl": "0260e3e2c744dd3f0b713f4353250cc28002b16b0d7dc810f774a6f1682e5e43"
+  }
+}
