@@ -6,7 +6,7 @@
 
 ApexDet locates a ship with a single point and describes its wake with two directed rays. When only the hull is annotated, the ship center still supervises detection. The model receives no ray target for that instance.
 
-[Checkpoints](https://github.com/GrokCV/GrokApex/releases) · [Evaluation protocol](docs/evaluation.md) · [Training and mixed supervision](docs/training.md) · [Model code](apexdet/models/apex_ray/model.py)
+[Checkpoints](https://github.com/GrokCV/GrokApex/releases) · [Evaluation protocol](docs/evaluation.md) · [Training guide](docs/training.md) · [Model code](apexdet/models/apex_ray/model.py)
 
 [![ApexDet architecture showing AQI and RCGA](assets/apexdet-overview.png)](assets/apexdet-overview.png)
 
@@ -37,7 +37,7 @@ index = Path("data/splits/table1_test.txt")
 image_paths = [image_root / name for name in index.read_text(encoding="utf-8").splitlines()]
 ```
 
-Use the image lists to run inference. Scoring Table 1 also requires the evaluation targets and ignore regions from the experiment archive. See the [evaluation guide](docs/evaluation.md).
+Use the image lists to run inference. See the [evaluation guide](docs/evaluation.md) for how Table 1 counts matches and false positives.
 
 ## WakeShip results
 
@@ -108,15 +108,11 @@ python predict.py example.jpg --weights weights/apexdet_wakeship_table1_ema.pth
 
 For CPU inference, append `--device cpu`. Each detection has the same index in `scores`, `apex` and `rays`. The apex is an `[x, y]` point in the original image. The rays are an unordered pair of signed unit vectors on the resized image. For a non-square original image, multiply their components by the original width and height, then normalize.
 
-## Train with or without ray labels
+## ApexDet with wake-free supervision
 
-| Configuration | Training supervision | Input |
-| --- | --- | --- |
-| [ApexDet, Table 1](configs/apexdet_wakeship.yml) | Wake-paired points and rays | 768 × 768 |
-| [Mixed supervision](configs/apexdet_mixed.yml) | Points for all eligible hulls, rays where available | 768 × 768 |
-| [Mixed supervision, 640](configs/apexdet_mixed_640.yml) | Same training annotations at a different resolution | 640 × 640 |
+Alongside the Table 1 model, we provide an ApexDet training variant that also learns from ships with hull-only annotations. Wake-paired ships supervise the class, location, and two wake rays. Hull-only ships supervise the class and hull center.
 
-For hull-only instances, `ray_valid: false` removes the ray term from Hungarian matching, the decoder losses at every layer and the dense proposal loss. Classification and position supervision remain active. See [training](docs/training.md) for commands, data formats and checkpoint selection. The mixed configurations are provided for training. The 640-pixel variant has not been validated against Table 7.
+Training configurations are available for [768 × 768](configs/apexdet_mixed.yml) and [640 × 640](configs/apexdet_mixed_640.yml) inputs. See the [training guide](docs/training.md) for commands, annotation format, and experiment details.
 
 ## Paper to code
 

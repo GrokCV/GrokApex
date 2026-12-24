@@ -8,7 +8,7 @@
 
 船体轮廓看不清时，水面上的两条尾迹仍能提示船在哪里。ApexDet 用一个顶点表示船位，用从该点出发的两条有向射线表示尾迹。只有船体标注的样本也能参与训练，为模型提供类别和位置监督。
 
-[模型权重](https://github.com/GrokCV/GrokApex/releases) · [评测指南](docs/evaluation.zh-CN.md) · [训练与混合监督](docs/training.zh-CN.md) · [模型源码](apexdet/models/apex_ray/model.py)
+[模型权重](https://github.com/GrokCV/GrokApex/releases) · [评测指南](docs/evaluation.zh-CN.md) · [训练指南](docs/training.zh-CN.md) · [模型源码](apexdet/models/apex_ray/model.py)
 
 [![ApexDet 整体框架，包含顶点锚定的查询初始化和射线条件几何注意力](assets/apexdet-overview.png)](assets/apexdet-overview.png)
 
@@ -39,7 +39,7 @@ index = Path("data/splits/table1_test.txt")
 image_paths = [image_root / name for name in index.read_text(encoding="utf-8").splitlines()]
 ```
 
-按索引读取图片即可运行推理。计算表 1 分数还需要实验归档中的评测目标和忽略区域，详见[评测指南](docs/evaluation.zh-CN.md)。
+按索引读取图片即可运行推理。表 1 如何判定命中和误检，见[评测指南](docs/evaluation.zh-CN.md)。
 
 ## WakeShip 测试结果
 
@@ -114,17 +114,11 @@ python predict.py example.jpg --weights weights/apexdet_wakeship_table1_ema.pth
 - `apex` 给出船位在原图中的像素坐标 `[x, y]`。
 - `rays` 给出缩放后图像上的两个单位方向向量。两条射线没有固定顺序，但每条都有方向。若原图不是正方形，将向量的横、纵分量分别乘以原图宽度和高度，再归一化，即可在原图中绘制。
 
-## 训练与混合监督
+## 无尾迹监督版 ApexDet
 
-| 配置 | 训练监督 | 输入分辨率 |
-| --- | --- | --- |
-| [论文表 1 的 ApexDet](configs/apexdet_wakeship.yml) | 与尾迹配对的船位和射线 | 768 × 768 |
-| [混合监督](configs/apexdet_mixed.yml) | 所有符合条件的船体都监督位置，有射线标注时再监督方向 | 768 × 768 |
-| [混合监督，640](configs/apexdet_mixed_640.yml) | 沿用相同的混合监督标注 | 640 × 640 |
+除了论文表 1 的 ApexDet，我们还提供了支持无尾迹船监督的 ApexDet 训练版本。带尾迹标注的船监督类别、船位和两条尾迹射线。只有船体标注的船也参与训练，监督类别和船体中心。
 
-只有船体标注时，设置 `ray_valid: false`。匈牙利匹配、各层解码器损失和稠密候选分支的损失都会跳过该目标的射线项，同时保留分类和位置监督。
-
-[训练指南](docs/training.zh-CN.md)介绍了训练命令、标注格式和权重选择方法。混合监督提供训练配置，640 版本与论文表 7 原始实验的一致性尚未核实。
+训练配置提供 [768 × 768](configs/apexdet_mixed.yml) 和 [640 × 640](configs/apexdet_mixed_640.yml) 两种输入尺寸。训练命令、标注格式和实验设置见[训练指南](docs/training.zh-CN.md)。
 
 ## 论文与代码对照
 

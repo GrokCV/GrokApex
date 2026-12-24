@@ -10,6 +10,10 @@ The command below uses the paper’s Table 1 protocol. Prepare the frozen `bench
 
 The default dataset root is `data/WakeShip/`. To choose a different root, use `--data /path/to/WakeShip`. Use `--split val` for the validation split of the same protocol.
 
+### Image lists and scoring annotations
+
+The image lists select the inputs. The evaluation annotations determine how predictions are scored. On the test split, the scorer matches predictions to annotated hull centers, with 1,246 targets in Hard and 3,047 in Full. For example, a clearly visible ship outside Hard can have a designated ignore region. A prediction for that ship is excluded from the Hard false positive count if it matches no Hard target. Ignore regions affect AP and recall.
+
 ## ApexDet
 
 ```sh
