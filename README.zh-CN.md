@@ -108,9 +108,3 @@ python predict.py example.jpg --weights weights/apexdet_wakeship_table1_ema.pth
 | 顶点锚定的查询初始化（AQI） | [稠密候选与查询初始化](apexdet/models/apex_ray/query_initialization.py) |
 | 顶点–射线几何表示 | [位置编码](apexdet/models/apex_ray/position_embedding.py) · [射线距离](apexdet/models/geometry/geometry.py) |
 | 整体实例匹配与优化 | [匹配器](apexdet/models/geometry/matcher.py) · [损失函数](apexdet/models/apex_ray/criterion.py) · [监督掩码](apexdet/models/geometry/supervision.py) |
-
-## 权重与致谢
-
-[表 1 权重索引](docs/table1.csv)按方法和骨干网络列出选用轮次、文件名、张量所在字段和 SHA-256 校验值。轮次从 1 开始计数。ApexDet 使用第 106 轮的 EMA 权重。加载前请核对下载文件的校验值。
-
-本项目基于 D-FINE 和 RT-DETR 开发，源码和[许可证](LICENSE)保留了上游声明。基线预测导出脚本使用 [Oriented-DETR](https://github.com/zhaozeyang108/Oriented-DETR) 的实现。

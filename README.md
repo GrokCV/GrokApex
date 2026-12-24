@@ -102,9 +102,3 @@ Training configurations are available for [768 × 768](configs/apexdet_mixed.yml
 | Apex-Anchored Query Initialization (AQI) | [Dense proposals and query initialization](apexdet/models/apex_ray/query_initialization.py) |
 | Apex–Ray geometry | [Position embedding](apexdet/models/apex_ray/position_embedding.py) · [Ray distances](apexdet/models/geometry/geometry.py) |
 | Whole-instance optimization | [Matcher](apexdet/models/geometry/matcher.py) · [Losses](apexdet/models/apex_ray/criterion.py) · [Supervision masks](apexdet/models/geometry/supervision.py) |
-
-## Checkpoints and credits
-
-The [Table 1 checkpoint index](docs/table1.csv) lists the selected epoch, filename, tensor key and SHA-256 digest for each available model and backbone. Epochs start at 1. ApexDet uses the EMA weights from epoch 106. Verify file checksums before loading.
-
-The implementation builds on D-FINE and RT-DETR. Upstream notices are preserved in the source and [license](LICENSE). The baseline exporter uses the [Oriented-DETR](https://github.com/zhaozeyang108/Oriented-DETR) implementation.
