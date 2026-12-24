@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local WakeShip inputs and generated outputs
+/data/WakeShip/
+/weights/
+/output/
