@@ -8,7 +8,7 @@
 48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89
 ```
 
-## 复现论文表 1 的训练
+## 带尾迹目标训练
 
 ```sh
 python -m tools.train --config configs/apexdet_wakeship.yml \

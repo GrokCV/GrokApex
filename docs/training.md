@@ -8,7 +8,7 @@ All commands run from the repository root. Install the packages in `requirements
 48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89
 ```
 
-## WakeShip Table 1
+## Training on wake-paired targets
 
 ```sh
 python -m tools.train --config configs/apexdet_wakeship.yml \

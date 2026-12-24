@@ -14,25 +14,61 @@ ApexDet locates a ship with a single point and describes its wake with two direc
 
 ## WakeShip results
 
-Single-view inference on the 2,922 test images in Table 1. AP is reported in percent. The distance tolerance is measured in original-image pixels.
+Table 1 reports ship localization on 2,922 test images for 32 methods. Hard covers targets with difficult-to-resolve hull outlines. Full includes Hard. AP and recall are percentages. The suffixes @8, @12 and @16 give the distance tolerance in original-image pixels. R@8 and R@16 use a budget of 0.1 false positives per image.
 
-| Detector | Backbone | Parameters | Hard AP@8 | Hard AP@12 | Hard AP@16 | Full AP@8 | Full AP@12 | Full AP@16 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **ApexDet** | HGNetv2-B0 | **13.26 M** | **88.64** | **92.18** | **93.78** | **91.16** | **94.67** | **95.79** |
-| Oriented-DETR | ResNet-50 | 57.06 M | 80.02 | 82.75 | 84.33 | 91.13 | 93.58 | 94.85 |
+[Full table and checkpoint index](docs/table1.csv) · [Checkpoints](https://github.com/GrokCV/GrokApex/releases)
 
-**Hard** contains the 1,246 targets whose hull outlines are difficult to resolve. **Full** includes all 3,047 wake-paired targets, including Hard. Both tracks use the same images. See [evaluation](docs/evaluation.md) for recall at 0.1 false positives per image, matching rules and the Oriented-DETR baseline.
+<table>
+<thead>
+<tr><th rowspan="2">Method</th><th rowspan="2">Venue</th><th rowspan="2">Backbone</th><th colspan="5">Hard</th><th colspan="5">Full</th><th rowspan="2">Params (M)</th><th rowspan="2">FPS</th></tr>
+<tr><th>AP@8</th><th>AP@12</th><th>AP@16</th><th>R@8</th><th>R@16</th><th>AP@8</th><th>AP@12</th><th>AP@16</th><th>R@8</th><th>R@16</th></tr>
+</thead>
+<tbody>
+<tr><th colspan="15" align="left">Hull-box detectors</th></tr>
+<tr><td>DRENet</td><td>TGRS’22</td><td>YOLOv5s</td><td>23.44</td><td>24.58</td><td>24.70</td><td>2.73</td><td>2.89</td><td>52.86</td><td>55.72</td><td>56.99</td><td>20.64</td><td>21.66</td><td>5.98</td><td>80.2</td></tr>
+<tr><td>ORFENet</td><td>TGRS’24</td><td>ResNet-50</td><td>32.82</td><td>34.65</td><td>35.53</td><td>10.75</td><td>11.72</td><td>61.66</td><td>65.98</td><td>67.59</td><td>25.21</td><td>31.47</td><td>33.99</td><td>20.4</td></tr>
+<tr><td>LTDNet</td><td>TGRS’25</td><td>RepViT</td><td>33.38</td><td>35.34</td><td>36.49</td><td>14.04</td><td>15.17</td><td>71.79</td><td>75.04</td><td>76.61</td><td>39.28</td><td>43.12</td><td><strong>4.78</strong></td><td>71.7</td></tr>
+<tr><td>Oriented RepPoints</td><td>CVPR’22</td><td>ResNet-50</td><td>75.31</td><td>78.79</td><td>79.95</td><td>78.33</td><td>83.07</td><td>88.09</td><td>91.09</td><td>92.03</td><td>82.97</td><td>88.71</td><td>36.60</td><td>17.2</td></tr>
+<tr><td>Rotated RetinaNet</td><td>ICCV’17</td><td>ResNet-50</td><td>58.85</td><td>62.39</td><td>64.19</td><td>50.08</td><td>57.78</td><td>77.59</td><td>81.78</td><td>83.92</td><td>57.20</td><td>67.64</td><td>36.13</td><td>16.5</td></tr>
+<tr><td>S2A-Net</td><td>TGRS’22</td><td>ResNet-50</td><td>47.03</td><td>49.31</td><td>49.99</td><td>23.03</td><td>25.68</td><td>75.67</td><td>80.66</td><td>82.58</td><td>43.94</td><td>52.08</td><td>38.54</td><td>25.4</td></tr>
+<tr><td>BBAVectors</td><td>WACV’21</td><td>ResNet-101</td><td>52.36</td><td>55.50</td><td>56.71</td><td>36.36</td><td>40.93</td><td>80.16</td><td>82.55</td><td>83.63</td><td>56.61</td><td>60.49</td><td>72.42</td><td>26.7</td></tr>
+<tr><td>YOLOv8m-OBB</td><td>Ultralytics</td><td>Native-m</td><td>58.38</td><td>60.76</td><td>61.51</td><td>57.87</td><td>60.35</td><td>70.14</td><td>72.82</td><td>73.57</td><td>62.16</td><td>65.34</td><td>26.42</td><td>87.4</td></tr>
+<tr><td>MessDet (Strict)</td><td>ICCV’25</td><td>RECSPNeXt</td><td>72.99</td><td>76.25</td><td>77.61</td><td>77.05</td><td>81.62</td><td>89.64</td><td>92.37</td><td>93.15</td><td>85.10</td><td>89.89</td><td>15.09</td><td>5.2</td></tr>
+<tr><td>Rotated RTMDet</td><td>arXiv’22</td><td>CSPNeXt-m</td><td>53.40</td><td>56.76</td><td>57.87</td><td>48.48</td><td>54.25</td><td>76.88</td><td>82.57</td><td>84.24</td><td>58.06</td><td>71.28</td><td>24.66</td><td>32.1</td></tr>
+<tr><td>YOLO12-OBB</td><td>NeurIPS’25</td><td>Native-m</td><td>41.91</td><td>44.06</td><td>44.65</td><td>12.68</td><td>13.32</td><td>76.59</td><td>79.06</td><td>79.97</td><td>43.19</td><td>45.45</td><td>20.99</td><td>66.5</td></tr>
+<tr><td>YOLO26-OBB</td><td>Ultralytics</td><td>Native-m</td><td>48.87</td><td>50.30</td><td>51.10</td><td>49.84</td><td>52.09</td><td>66.84</td><td>68.83</td><td>69.74</td><td>56.48</td><td>58.78</td><td>23.47</td><td><strong>91.8</strong></td></tr>
+<tr><td>Rotated ATSS</td><td>CVPR’20</td><td>ResNet-50</td><td>51.52</td><td>54.59</td><td>55.40</td><td>41.97</td><td>46.15</td><td>77.67</td><td>81.71</td><td>82.91</td><td>58.09</td><td>65.18</td><td>36.01</td><td>28.6</td></tr>
+<tr><td>R3Det</td><td>AAAI’21</td><td>ResNet-50</td><td>48.04</td><td>50.86</td><td>52.16</td><td>27.45</td><td>31.22</td><td>74.55</td><td>80.07</td><td>82.50</td><td>44.04</td><td>55.50</td><td>41.58</td><td>22.9</td></tr>
+<tr><td>CFA RepPoints</td><td>CVPR’21</td><td>ResNet-50</td><td>71.91</td><td>74.80</td><td>76.08</td><td>70.87</td><td>75.76</td><td>86.56</td><td>89.44</td><td>90.61</td><td>78.37</td><td>84.08</td><td>36.60</td><td>25.0</td></tr>
+<tr><td>Rotated FCOS</td><td>ICCV’19</td><td>ResNet-50</td><td>45.26</td><td>48.77</td><td>49.54</td><td>34.11</td><td>36.04</td><td>71.72</td><td>78.71</td><td>80.79</td><td>49.49</td><td>58.52</td><td>31.89</td><td>29.1</td></tr>
+<tr><td>RetinaNet-GWD</td><td>ICML’21</td><td>ResNet-50</td><td>63.24</td><td>67.58</td><td>68.88</td><td>54.57</td><td>59.95</td><td>75.43</td><td>81.26</td><td>83.55</td><td>52.18</td><td>63.44</td><td>36.13</td><td>15.7</td></tr>
+<tr><td>RetinaNet-KFIoU</td><td>ICLR’23</td><td>ResNet-50</td><td>55.27</td><td>59.74</td><td>60.75</td><td>41.89</td><td>48.48</td><td>78.78</td><td>82.70</td><td>83.95</td><td>54.41</td><td>63.18</td><td>36.13</td><td>17.2</td></tr>
+<tr><td>Oriented R-CNN</td><td>ICCV’21</td><td>ResNet-50</td><td>47.43</td><td>49.44</td><td>50.00</td><td>15.41</td><td>16.61</td><td>79.03</td><td>81.64</td><td>82.62</td><td>44.90</td><td>48.57</td><td>41.13</td><td>36.9</td></tr>
+<tr><td>Oriented R-CNN</td><td>ICCV’23</td><td>LSKNet-S</td><td>49.77</td><td>52.10</td><td>53.23</td><td>18.46</td><td>20.30</td><td>80.81</td><td>83.03</td><td>83.84</td><td>47.03</td><td>51.46</td><td>30.96</td><td>33.8</td></tr>
+<tr><td>Oriented R-CNN</td><td>ECCV’26</td><td>PKINet-v2-S</td><td>47.35</td><td>49.98</td><td>50.98</td><td>17.26</td><td>19.18</td><td>78.92</td><td>81.41</td><td>82.43</td><td>44.90</td><td>48.21</td><td>30.71</td><td>32.1</td></tr>
+<tr><td>Strip R-CNN</td><td>AAAI’26</td><td>StripNet-S</td><td>48.21</td><td>50.26</td><td>51.12</td><td>21.99</td><td>22.95</td><td>81.36</td><td>83.50</td><td>84.10</td><td>49.59</td><td>52.94</td><td>45.12</td><td>25.0</td></tr>
+<tr><td>RoI Transformer</td><td>CVPR’19</td><td>ResNet-50</td><td>44.28</td><td>46.31</td><td>47.03</td><td>14.37</td><td>15.89</td><td>79.38</td><td>81.30</td><td>82.19</td><td>45.59</td><td>48.24</td><td>55.03</td><td>32.1</td></tr>
+<tr><td>ReDet</td><td>CVPR’21</td><td>ReR50-C8</td><td>42.87</td><td>44.95</td><td>45.42</td><td>11.56</td><td>12.44</td><td>77.09</td><td>80.05</td><td>80.74</td><td>40.73</td><td>44.17</td><td>31.57</td><td>23.3</td></tr>
+<tr><td>Gliding Vertex</td><td>TPAMI’21</td><td>ResNet-50</td><td>45.41</td><td>47.43</td><td>48.10</td><td>9.87</td><td>10.91</td><td>77.63</td><td>80.31</td><td>81.27</td><td>40.89</td><td>43.32</td><td>41.13</td><td>39.2</td></tr>
+<tr><td>ARS-DETR</td><td>TGRS’24</td><td>ResNet-50</td><td>60.53</td><td>62.70</td><td>63.49</td><td>55.14</td><td>58.75</td><td>83.87</td><td>85.99</td><td>86.72</td><td>72.14</td><td>75.98</td><td>41.80</td><td>23.0</td></tr>
+<tr><td>OrientedFormer</td><td>TGRS’24</td><td>ResNet-50</td><td>59.23</td><td>61.58</td><td>62.67</td><td>43.74</td><td>46.31</td><td>84.36</td><td>86.72</td><td>87.55</td><td>65.70</td><td>69.84</td><td>44.74</td><td>17.4</td></tr>
+<tr><td>RHINO</td><td>WACV’25</td><td>ResNet-50</td><td>78.92</td><td>83.17</td><td>84.78</td><td>78.01</td><td>81.70</td><td>89.20</td><td>92.25</td><td>93.29</td><td>84.48</td><td>88.22</td><td>47.54</td><td>22.4</td></tr>
+<tr><td>Oriented-DETR</td><td>ECCV’24</td><td>ResNet-50</td><td>80.02</td><td>82.75</td><td>84.33</td><td>86.04</td><td>89.17</td><td>91.13</td><td>93.58</td><td>94.85</td><td>90.84</td><td>94.09</td><td>57.06</td><td>13.0</td></tr>
+<tr><th colspan="15" align="left">Wake detectors</th></tr>
+<tr><td>WakeNet</td><td>TGRS’22</td><td>FcaNet-101</td><td>21.11</td><td>41.18</td><td>56.30</td><td>18.78</td><td>49.92</td><td>19.32</td><td>36.61</td><td>51.11</td><td>7.85</td><td>26.53</td><td>78.93</td><td>16.9</td></tr>
+<tr><td>Hough-based method†</td><td>RS’22</td><td>—</td><td>2.40</td><td>3.57</td><td>4.47</td><td>2.97</td><td>4.65</td><td>4.27</td><td>7.02</td><td>9.03</td><td>2.33</td><td>3.54</td><td>—</td><td>—</td></tr>
+<tr><th colspan="15" align="left">Apex–Ray representation</th></tr>
+<tr><td><strong>ApexDet (Ours)</strong></td><td>—</td><td>HGNetv2-B0</td><td><strong>88.64</strong></td><td><strong>92.18</strong></td><td><strong>93.78</strong></td><td><strong>90.37</strong></td><td><strong>94.14</strong></td><td><strong>91.16</strong></td><td><strong>94.67</strong></td><td><strong>95.79</strong></td><td><strong>91.24</strong></td><td><strong>95.04</strong></td><td>13.26</td><td>29.5</td></tr>
+</tbody>
+</table>
+
+† The Hough method adapts a SAR algorithm to optical imagery. It uses wake-line intersections for localization and was tuned on validation Hard AP@8. It has no learned weights. WakeNet uses the wake-apex evaluation protocol reported in the paper. See the supplement for details.
 
 ## Detection examples
 
-Four scenes from Figure 6. The yellow square in each overview marks the area enlarged to its right. Green boxes show Oriented-DETR predictions. Green points and rays show ApexDet predictions. A dashed red circle marks a missed ship. Select an image to enlarge it.
+[![Figure 6 with the input, ground truth and all seven detectors across four scenes](assets/wakeship-comparison.jpeg)](assets/wakeship-comparison.jpeg)
 
-| Scene and crop | Ground truth | Oriented-DETR | ApexDet |
-| :---: | :---: | :---: | :---: |
-| [![Neighboring vessels · Scene and crop](assets/wakeship/scene-1.png)](assets/wakeship/scene-1.png) | [![Neighboring vessels · Ground truth](assets/wakeship/annotation-1.png)](assets/wakeship/annotation-1.png) | [![Neighboring vessels · Oriented-DETR](assets/wakeship/oriented-detr-1.png)](assets/wakeship/oriented-detr-1.png) | [![Neighboring vessels · ApexDet](assets/wakeship/apexdet-1.png)](assets/wakeship/apexdet-1.png) |
-| [![White water · Scene and crop](assets/wakeship/scene-2.png)](assets/wakeship/scene-2.png) | [![White water · Ground truth](assets/wakeship/annotation-2.png)](assets/wakeship/annotation-2.png) | [![White water · Oriented-DETR](assets/wakeship/oriented-detr-2.png)](assets/wakeship/oriented-detr-2.png) | [![White water · ApexDet](assets/wakeship/apexdet-2.png)](assets/wakeship/apexdet-2.png) |
-| [![Curved wake · Scene and crop](assets/wakeship/scene-3.png)](assets/wakeship/scene-3.png) | [![Curved wake · Ground truth](assets/wakeship/annotation-3.png)](assets/wakeship/annotation-3.png) | [![Curved wake · Oriented-DETR](assets/wakeship/oriented-detr-3.png)](assets/wakeship/oriented-detr-3.png) | [![Curved wake · ApexDet](assets/wakeship/apexdet-3.png)](assets/wakeship/apexdet-3.png) |
-| [![Faint wake · Scene and crop](assets/wakeship/scene-4.png)](assets/wakeship/scene-4.png) | [![Faint wake · Ground truth](assets/wakeship/annotation-4.png)](assets/wakeship/annotation-4.png) | [![Faint wake · Oriented-DETR](assets/wakeship/oriented-detr-4.png)](assets/wakeship/oriented-detr-4.png) | [![Faint wake · ApexDet](assets/wakeship/apexdet-4.png)](assets/wakeship/apexdet-4.png) |
+*Figure 6. Each row shows a different scene. Yellow boxes in the first column mark the areas enlarged to the right. Dashed red circles mark missed ships. Select the image for full resolution.*
 
 ## Run ApexDet on one image
 
@@ -45,18 +81,6 @@ python predict.py example.jpg --weights weights/apexdet_wakeship_table1_ema.pth
 
 For CPU inference, append `--device cpu`. Each detection has the same index in `scores`, `apex` and `rays`. The apex is an `[x, y]` point in the original image. The rays are an unordered pair of signed unit vectors on the resized image. For a non-square original image, multiply their components by the original width and height, then normalize.
 
-## Reproduce Table 1
-
-Unpack the WakeShip images and the separate `wakeship-benchmark.tar.gz` annotation package under `data/WakeShip/`. The [benchmark package](docs/evaluation.md) provides the paper splits, training annotations and evaluation ignore regions. The general WakeShip test split contains additional images.
-
-```sh
-tar -xzf wakeship-benchmark.tar.gz -C data/WakeShip
-python evaluate.py --weights weights/apexdet_wakeship_table1_ema.pth \
-  --predictions output/apexdet.jsonl --output output/apexdet_metrics.json
-```
-
-The command exports predictions and scores both tracks. Use fresh output paths. To score an existing file, omit `--weights` and specify the JSONL file with `--predictions`. The [evaluation guide](docs/evaluation.md) includes commands for both detectors.
-
 ## Train with or without ray labels
 
 | Configuration | Training supervision | Input |
@@ -65,7 +89,7 @@ The command exports predictions and scores both tracks. Use fresh output paths. 
 | [Mixed supervision](configs/apexdet_mixed.yml) | Points for all eligible hulls, rays where available | 768 × 768 |
 | [Mixed supervision, 640](configs/apexdet_mixed_640.yml) | Same training annotations at a different resolution | 640 × 640 |
 
-For hull-only instances, `ray_valid: false` removes the ray term from Hungarian matching, the decoder losses at every layer and the dense proposal loss. Classification and position supervision remain active. See [training](docs/training.md) for commands, data formats and checkpoint selection. The two reference checkpoints cover Table 1. The mixed configurations are provided for training. The 640-pixel variant has not been validated against Table 7.
+For hull-only instances, `ray_valid: false` removes the ray term from Hungarian matching, the decoder losses at every layer and the dense proposal loss. Classification and position supervision remain active. See [training](docs/training.md) for commands, data formats and checkpoint selection. The mixed configurations are provided for training. The 640-pixel variant has not been validated against Table 7.
 
 ## Paper to code
 
@@ -79,9 +103,6 @@ For hull-only instances, `ray_valid: false` removes the ray term from Hungarian 
 
 ## Checkpoints and credits
 
-| File | Selection |
-| --- | --- |
-| `apexdet_wakeship_table1_ema.pth` | Epoch 106 EMA, highest validation joint AP |
-| `oriented_detr_wakeship_table1_epoch45.pth` | Epoch 45, four-scale baseline with 900 queries |
+The [Table 1 checkpoint index](docs/table1.csv) lists the selected epoch, filename, tensor key and SHA-256 digest for each available model and backbone. Epochs start at 1. ApexDet uses the EMA weights from epoch 106. Verify file checksums before loading.
 
-Verify the [file checksums](docs/evaluation.md) before loading. The implementation builds on D-FINE and RT-DETR. Upstream notices are preserved in the source and [license](LICENSE). The baseline exporter uses the [Oriented-DETR](https://github.com/zhaozeyang108/Oriented-DETR) implementation.
+The implementation builds on D-FINE and RT-DETR. Upstream notices are preserved in the source and [license](LICENSE). The baseline exporter uses the [Oriented-DETR](https://github.com/zhaozeyang108/Oriented-DETR) implementation.
