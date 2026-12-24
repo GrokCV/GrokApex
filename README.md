@@ -91,7 +91,7 @@ For CPU inference, append `--device cpu`. Each detection has the same index in `
 
 Alongside the Table 1 model, we provide an ApexDet training variant that also learns from ships with hull-only annotations. Wake-paired ships supervise the class, location, and two wake rays. Hull-only ships supervise the class and hull center.
 
-Training configurations are available for [768 × 768](configs/apexdet_mixed.yml) and [640 × 640](configs/apexdet_mixed_640.yml) inputs. See the [training guide](docs/training.md) for commands, annotation format, and experiment details.
+Training configurations are available for [768 × 768](configs/apexdet_mixed.yml) and [640 × 640](configs/apexdet_mixed_640.yml) inputs.
 
 ## Paper to code
 

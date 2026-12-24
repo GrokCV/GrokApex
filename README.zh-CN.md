@@ -97,7 +97,7 @@ python predict.py example.jpg --weights weights/apexdet_wakeship_table1_ema.pth
 
 除了论文表 1 的 ApexDet，我们还提供了支持无尾迹船监督的 ApexDet 训练版本。带尾迹标注的船监督类别、船位和两条尾迹射线。只有船体标注的船也参与训练，监督类别和船体中心。
 
-训练配置提供 [768 × 768](configs/apexdet_mixed.yml) 和 [640 × 640](configs/apexdet_mixed_640.yml) 两种输入尺寸。训练命令、标注格式和实验设置见[训练指南](docs/training.zh-CN.md)。
+训练配置提供 [768 × 768](configs/apexdet_mixed.yml) 和 [640 × 640](configs/apexdet_mixed_640.yml) 两种输入尺寸。
 
 ## 论文与代码对照
 
