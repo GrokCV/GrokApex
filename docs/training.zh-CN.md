@@ -2,9 +2,13 @@
 
 [English](training.md) · **简体中文** · [返回首页](../README.zh-CN.md)
 
-在仓库根目录运行命令。安装 `requirements.txt` 中的依赖，将 Google Drive 的 `WakeShip.zip` 解压到 `data/`，再把 D-FINE-S 的 COCO 预训练权重放到 `weights/dfine_s_coco.pth`。下载入口见[项目首页](../README.zh-CN.md)。
+在仓库根目录运行命令。安装 `requirements.txt` 中的依赖，把 `WakeShip.zip` 解压到 `data/`。[数据集下载](../README.zh-CN.md)
 
-训练前请从原实验归档取得论文表 1 的 COCO 训练和验证标注，放到数据根目录下的 `benchmark/table1/training/`。初始化权重的 SHA-256 校验值如下。
+论文表 1 使用的训练和验证标注已放在仓库中，默认配置会直接读取这两个文件。[训练标注](../data/benchmark/table1/training/instances_train.json) · [验证标注](../data/benchmark/table1/training/instances_val.json)
+
+从 D-FINE 官方仓库下载 COCO 初始化权重，保存为 `weights/dfine_s_coco.pth`。[下载 dfine_s_coco.pth（41.8 MB）](https://huggingface.co/Peterande/D-FINE/resolve/19214e91f5ce4c1e609022c38b1fc953c47404e7/dfine_s_coco.pth)
+
+训练脚本会核对初始化权重的 SHA-256 校验值。
 
 ```text
 48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89

@@ -2,9 +2,13 @@
 
 **English** · [简体中文](training.zh-CN.md) · [GrokApex](../README.md)
 
-Run the commands from the repository root. Install the dependencies in `requirements.txt`, extract the Google Drive `WakeShip.zip` into `data/`, and place the D-FINE-S COCO initialization at `weights/dfine_s_coco.pth`. See the [project page](../README.md) for the dataset download.
+Run the commands from the repository root. Install the dependencies in `requirements.txt` and extract `WakeShip.zip` into `data/`. [Dataset download](../README.md)
 
-Prepare the Table 1 COCO training and validation annotations from the experiment archive in `benchmark/table1/training/` under the dataset root. The training script verifies the following SHA-256 digest for the initialization weights.
+The repository includes the training and validation annotations used in Table 1. The default configuration loads both files. [Training annotations](../data/benchmark/table1/training/instances_train.json) · [Validation annotations](../data/benchmark/table1/training/instances_val.json)
+
+Download the official D-FINE-S COCO initialization and save it as `weights/dfine_s_coco.pth`. [Download dfine_s_coco.pth (41.8 MB)](https://huggingface.co/Peterande/D-FINE/resolve/19214e91f5ce4c1e609022c38b1fc953c47404e7/dfine_s_coco.pth)
+
+The training script verifies the SHA-256 digest of the initialization weights.
 
 ```text
 48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89

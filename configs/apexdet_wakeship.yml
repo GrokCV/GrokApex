@@ -10,7 +10,7 @@ train_dataloader:
   dataset:
     type: WakeShipDetection
     img_folder: data/WakeShip/images
-    ann_file: data/WakeShip/benchmark/table1/training/instances_train.json
+    ann_file: data/benchmark/table1/training/instances_train.json
     return_masks: false
     transforms:
       type: VCompose
@@ -50,7 +50,7 @@ val_dataloader:
   dataset:
     type: WakeShipDetection
     img_folder: data/WakeShip/images
-    ann_file: data/WakeShip/benchmark/table1/training/instances_val.json
+    ann_file: data/benchmark/table1/training/instances_val.json
     return_masks: false
     transforms:
       type: VCompose
