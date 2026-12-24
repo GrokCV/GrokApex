@@ -1,6 +1,6 @@
 # WakeShip 船位评测指南
 
-**简体中文** · [English](evaluation.md) · [返回首页](../README.zh-CN.md)
+[English](evaluation.md) · **简体中文** · [返回首页](../README.zh-CN.md)
 
 ## 准备数据
 
@@ -18,6 +18,8 @@ python evaluate.py --weights weights/apexdet_wakeship_table1_ema.pth \
 ```
 
 导出时使用 768 × 768 单视图 RGB 图像、FP32 运算和 300 个查询。保留置信度不低于 0.0001 的预测，解码后不再进行非极大值抑制（NMS）。AQI 在解码前选择局部峰值。脚本关闭 cuDNN 和矩阵乘法的 TF32，并严格匹配权重中全部 810 个张量及缓冲区的键名。
+
+输出的 JSON 在 Hard 和 Full 下分别列出 AP@8、AP@12 和 AP@16。AP@12 对应 `metrics_percent.Hard["12"].ap` 和 `metrics_percent.Full["12"].ap`。
 
 ## 如何判定命中、漏检与误检
 

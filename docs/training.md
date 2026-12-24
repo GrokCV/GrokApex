@@ -1,6 +1,6 @@
 # Training ApexDet
 
-[简体中文](training.zh-CN.md) · **English** · [GrokApex](../README.md)
+**English** · [简体中文](training.zh-CN.md) · [GrokApex](../README.md)
 
 Run the commands from the repository root. Install the dependencies in `requirements.txt`, extract the Google Drive `WakeShip.zip` into `data/`, and place the D-FINE-S COCO initialization at `weights/dfine_s_coco.pth`. See the [project page](../README.md) for the dataset download.
 

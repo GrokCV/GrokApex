@@ -1,6 +1,6 @@
 # WakeShip point evaluation
 
-[简体中文](evaluation.zh-CN.md) · **English** · [GrokApex](../README.md)
+**English** · [简体中文](evaluation.zh-CN.md) · [GrokApex](../README.md)
 
 ## Data setup
 
@@ -18,6 +18,8 @@ python evaluate.py --weights weights/apexdet_wakeship_table1_ema.pth \
 ```
 
 The export uses a single 768 × 768 RGB view, FP32, 300 queries, a confidence floor of 0.0001 and no final NMS. TF32 is disabled for cuDNN and matrix multiplication. AQI selects local peaks before decoding. The checkpoint contains 810 tensors and buffers, loaded with strict key matching.
+
+The JSON reports AP@8, AP@12, and AP@16 for Hard and Full. Read AP@12 from `metrics_percent.Hard["12"].ap` and `metrics_percent.Full["12"].ap`.
 
 ## Matching and reporting
 
