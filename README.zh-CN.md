@@ -20,6 +20,27 @@
 
 [下载 WakeShip.zip（6.58 GiB）](https://drive.google.com/file/d/17h8HjNNRtPRUuUfS5JqXRAcg8_jH-xc5/view?usp=drive_link)
 
+### 论文使用的图片索引
+
+每行是一个相对于 `data/WakeShip/images/` 的文件名，顺序与原实验一致。在仓库根目录运行下面的代码，可直接得到表 1 的测试图片路径。
+
+| 划分 | 图片数 |
+| --- | ---: |
+| [表 1 训练集](data/splits/table1_train.txt) | 8,764 |
+| [表 1 验证集](data/splits/table1_val.txt) | 2,922 |
+| [表 1 测试集](data/splits/table1_test.txt) | 2,922 |
+| [混合监督训练集](data/splits/mixed_train.txt) | 8,748 |
+
+```python
+from pathlib import Path
+
+image_root = Path("data/WakeShip/images")
+index = Path("data/splits/table1_test.txt")
+image_paths = [image_root / name for name in index.read_text(encoding="utf-8").splitlines()]
+```
+
+按索引读取图片即可运行推理。计算表 1 分数还需要实验归档中的评测目标和忽略区域，详见[评测指南](docs/evaluation.zh-CN.md)。
+
 ## WakeShip 测试结果
 
 论文表 1 汇总了 32 种方法在 2,922 张测试图像上的船位检测结果。Hard 关注船体轮廓难以辨认的目标，Full 包含 Hard。AP 和召回率均以百分数表示。@8、@12 和 @16 表示原图上的像素距离阈值。R@8 和 R@16 使用每张图平均误检数不超过 0.1 的限制。

@@ -6,7 +6,7 @@
 
 按首页说明下载并解压 `WakeShip.zip`。Google Drive 版本使用通用数据集划分，测试集共有 3,619 张图。[WakeShip 数据下载](../README.zh-CN.md)
 
-下方命令用于论文表 1 的评测。运行前需在数据根目录准备原实验的 `benchmark/table1/`，其中 `splits/` 固定了 2,922 张测试图，`labels/` 包含协议、评测目标与忽略区域。这些文件需要从实验归档取得，脚本会校验文件哈希。
+下方命令用于论文表 1 的评测。运行前需在数据根目录准备原实验的 `benchmark/table1/`，仓库里的[测试图片索引](../data/splits/table1_test.txt)和[验证图片索引](../data/splits/table1_val.txt)可用于直接读图。计算指标时，脚本使用 `benchmark/table1/` 下的 `splits/` 和 `labels/`，其中包括评测目标与忽略区域。这些文件需要从实验归档取得，脚本会校验文件哈希。
 
 默认数据根目录为 `data/WakeShip/`，也可用 `--data /path/to/WakeShip` 指定。用 `--split val` 可切换至该协议的验证集。
 

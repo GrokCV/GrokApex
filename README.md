@@ -18,6 +18,27 @@ Download `WakeShip.zip` from Google Drive and extract it into the repository’s
 
 [Download WakeShip.zip (6.58 GiB)](https://drive.google.com/file/d/17h8HjNNRtPRUuUfS5JqXRAcg8_jH-xc5/view?usp=drive_link)
 
+### Image lists used in the paper
+
+Each line is a path relative to `data/WakeShip/images/`, in the original experiment order. Run this example from the repository root to get the paths of the Table 1 test images.
+
+| Split | Images |
+| --- | ---: |
+| [Table 1 training](data/splits/table1_train.txt) | 8,764 |
+| [Table 1 validation](data/splits/table1_val.txt) | 2,922 |
+| [Table 1 test](data/splits/table1_test.txt) | 2,922 |
+| [Mixed-supervision training](data/splits/mixed_train.txt) | 8,748 |
+
+```python
+from pathlib import Path
+
+image_root = Path("data/WakeShip/images")
+index = Path("data/splits/table1_test.txt")
+image_paths = [image_root / name for name in index.read_text(encoding="utf-8").splitlines()]
+```
+
+Use the image lists to run inference. Scoring Table 1 also requires the evaluation targets and ignore regions from the experiment archive. See the [evaluation guide](docs/evaluation.md).
+
 ## WakeShip results
 
 Table 1 reports ship localization on 2,922 test images for 32 methods. Hard covers targets with difficult-to-resolve hull outlines. Full includes Hard. AP and recall are percentages. The suffixes @8, @12 and @16 give the distance tolerance in original-image pixels. R@8 and R@16 use a budget of 0.1 false positives per image.

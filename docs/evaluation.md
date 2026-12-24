@@ -6,7 +6,7 @@
 
 Download and extract `WakeShip.zip` as described on the project page. The Google Drive archive uses the general dataset splits, with 3,619 test images. [WakeShip dataset](../README.md)
 
-The command below uses the paper’s Table 1 protocol. Prepare the frozen `benchmark/table1/` directory from the experiment archive under the dataset root. Its `splits/` directory fixes the roster of 2,922 test images, and its `labels/` directory contains the protocol, evaluation targets, and ignore regions. The scorer verifies the file hashes.
+The command below uses the paper’s Table 1 protocol. Prepare the frozen `benchmark/table1/` directory from the experiment archive under the dataset root. The repository includes the [Table 1 test image list](../data/splits/table1_test.txt) and [validation image list](../data/splits/table1_val.txt). The scorer uses the archived `splits/` and `labels/` under `benchmark/table1/`, including the evaluation targets and ignore regions. The scorer verifies the file hashes.
 
 The default dataset root is `data/WakeShip/`. To choose a different root, use `--data /path/to/WakeShip`. Use `--split val` for the validation split of the same protocol.
 
