@@ -2,7 +2,9 @@
 
 **简体中文** · [English](training.md) · [返回首页](../README.zh-CN.md)
 
-在仓库根目录运行以下命令。先安装 `requirements.txt` 中的依赖，按[评测指南](evaluation.zh-CN.md)准备 WakeShip 图像和配套标注，再将 D-FINE-S 的 COCO 预训练权重放到 `weights/dfine_s_coco.pth`。训练脚本会核对文件的 SHA-256 校验值。
+在仓库根目录运行命令。安装 `requirements.txt` 中的依赖，将 Google Drive 的 `WakeShip.zip` 解压到 `data/`，再把 D-FINE-S 的 COCO 预训练权重放到 `weights/dfine_s_coco.pth`。下载入口见[项目首页](../README.zh-CN.md)。
+
+下方两套命令对应论文训练配置。训练前还需从原实验归档取得配置指定的 COCO 标注，例如带尾迹目标训练使用 `benchmark/table1/training/`，混合监督训练使用 `benchmark/mixed/instances_train.json`。Google Drive 中的通用 JSONL 标注采用 WakeShip 数据格式。初始化权重的 SHA-256 校验值如下。
 
 ```text
 48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89

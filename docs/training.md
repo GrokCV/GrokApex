@@ -2,7 +2,9 @@
 
 [简体中文](training.zh-CN.md) · **English** · [GrokApex](../README.md)
 
-All commands run from the repository root. Install the packages in `requirements.txt` and prepare [the WakeShip files](evaluation.md). Put the D-FINE-S COCO initialization in `weights/dfine_s_coco.pth`. The training script checks its SHA-256 digest.
+Run the commands from the repository root. Install the dependencies in `requirements.txt`, extract the Google Drive `WakeShip.zip` into `data/`, and place the D-FINE-S COCO initialization at `weights/dfine_s_coco.pth`. See the [project page](../README.md) for the dataset download.
+
+The commands below use the paper’s training configurations. Prepare the COCO annotations specified in those configurations from the experiment archive. Wake-paired training uses `benchmark/table1/training/`, and mixed supervision also uses `benchmark/mixed/instances_train.json`. The general JSONL annotations on Google Drive use the WakeShip dataset format. The training script verifies the following SHA-256 digest for the initialization weights.
 
 ```text
 48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89

@@ -2,23 +2,13 @@
 
 [简体中文](evaluation.zh-CN.md) · **English** · [GrokApex](../README.md)
 
-Run commands from the project root. Unpack the numbered WakeShip images and the benchmark package under the same root. The benchmark archive contains annotations only.
+## Data setup
 
-```text
-data/WakeShip/
-├── images/
-│   ├── satellite/
-│   └── uav/
-└── benchmark/
-    ├── table1/
-    │   ├── training/     # instances_train.json and instances_val.json
-    │   ├── splits/       # val.txt and test.txt
-    │   └── labels/       # protocol manifest, targets and ignore regions
-    └── mixed/
-        └── instances_train.json
-```
+Download and extract `WakeShip.zip` as described on the project page. The Google Drive archive uses the general dataset splits, with 3,619 test images. [WakeShip dataset](../README.md)
 
-The general dataset test split has 3,619 images. The Table 1 roster fixes 2,922 images, target identities and ignore regions. The scorer checks the manifest and split hashes before evaluation. Use `--data /path/to/WakeShip` for a different root and `--split val` for validation.
+The command below uses the paper’s Table 1 protocol. Prepare the frozen `benchmark/table1/` directory from the experiment archive under the dataset root. Its `splits/` directory fixes the roster of 2,922 test images, and its `labels/` directory contains the protocol, evaluation targets, and ignore regions. The scorer verifies the file hashes.
+
+The default dataset root is `data/WakeShip/`. To choose a different root, use `--data /path/to/WakeShip`. Use `--split val` for the validation split of the same protocol.
 
 ## ApexDet
 

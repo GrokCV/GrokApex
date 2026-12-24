@@ -4,25 +4,11 @@
 
 ## 准备数据
 
-请在仓库根目录运行命令。将统一编号的 WakeShip 图像和配套标注包解压到同一目录。配套包只含标注和清单，图像需单独准备。
+按首页说明下载并解压 `WakeShip.zip`。Google Drive 版本使用通用数据集划分，测试集共有 3,619 张图。[WakeShip 数据下载](../README.zh-CN.md)
 
-```text
-data/WakeShip/
-├── images/
-│   ├── satellite/
-│   └── uav/
-└── benchmark/
-    ├── table1/
-    │   ├── training/     # instances_train.json 和 instances_val.json
-    │   ├── splits/       # val.txt 和 test.txt
-    │   └── labels/       # 评测协议、目标和忽略区域
-    └── mixed/
-        └── instances_train.json
-```
+下方命令用于论文表 1 的评测。运行前需在数据根目录准备原实验的 `benchmark/table1/`，其中 `splits/` 固定了 2,922 张测试图，`labels/` 包含协议、评测目标与忽略区域。这些文件需要从实验归档取得，脚本会校验文件哈希。
 
-通用版 WakeShip 测试集有 3,619 张图像。论文表 1 固定使用其中 2,922 张图像，以及对应的目标与忽略区域。评测脚本会先校验协议文件、图像清单和标注文件的哈希值。
-
-如果数据保存在其他位置，加上 `--data /path/to/WakeShip`。默认评测测试集，使用 `--split val` 可切换到验证集。
+默认数据根目录为 `data/WakeShip/`，也可用 `--data /path/to/WakeShip` 指定。用 `--split val` 可切换至该协议的验证集。
 
 ## 评测 ApexDet
 

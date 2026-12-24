@@ -12,6 +12,10 @@ ApexDet locates a ship with a single point and describes its wake with two direc
 
 *Figure 3. AQI initializes candidate ship locations and ray pairs. RCGA samples features near each apex and along its rays as the decoder refines the geometry.*
 
+## WakeShip dataset
+
+Download `WakeShip.zip` from Google Drive and extract it into the repository’s `data/` directory. The extracted `data/WakeShip/` directory contains images under `images/`, JSONL annotations under `annotations/`, and split lists under `splits/`. See `ANNOTATION_FORMAT.md` in the archive for the hull boxes, wake rays, and pairing fields.
+
 ## WakeShip results
 
 Table 1 reports ship localization on 2,922 test images for 32 methods. Hard covers targets with difficult-to-resolve hull outlines. Full includes Hard. AP and recall are percentages. The suffixes @8, @12 and @16 give the distance tolerance in original-image pixels. R@8 and R@16 use a budget of 0.1 false positives per image.

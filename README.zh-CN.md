@@ -14,6 +14,10 @@
 
 *论文图 3。AQI 从特征图中找出候选船位并初始化两条射线。解码器通过 RCGA 在船位附近和射线沿途采样，逐层修正船位与方向。*
 
+## WakeShip 数据集
+
+从 Google Drive 下载 `WakeShip.zip`，解压到仓库的 `data/` 目录。解压后，图像位于 `data/WakeShip/images/`，JSONL 标注位于 `data/WakeShip/annotations/`，划分清单位于 `data/WakeShip/splits/`。压缩包内的 `ANNOTATION_FORMAT.md` 说明了船体旋转框、尾迹射线及配对字段。
+
 ## WakeShip 测试结果
 
 论文表 1 汇总了 32 种方法在 2,922 张测试图像上的船位检测结果。Hard 关注船体轮廓难以辨认的目标，Full 包含 Hard。AP 和召回率均以百分数表示。@8、@12 和 @16 表示原图上的像素距离阈值。R@8 和 R@16 使用每张图平均误检数不超过 0.1 的限制。
