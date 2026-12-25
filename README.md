@@ -68,7 +68,7 @@ Table 1 reports ship localization on 2,922 test images for 32 methods. Hard cove
 </tbody>
 </table>
 
-† The Hough method adapts a SAR algorithm to optical imagery. It uses wake-line intersections for localization and was tuned on validation Hard AP@8. It has no learned weights. WakeNet uses the wake-apex evaluation protocol reported in the paper. See the supplement for details.
+† The Hough method adapts a SAR algorithm to optical imagery. It uses wake-line intersections for localization and was tuned on validation Hard AP@8. It has no learned weights.
 
 ## Detection examples
 
@@ -89,7 +89,7 @@ For CPU inference, append `--device cpu`. Each detection has the same index in `
 
 ## ApexDet with wake-free supervision
 
-Alongside the Table 1 model, we provide an ApexDet training variant that also learns from ships with hull-only annotations. Wake-paired ships supervise the class, location, and two wake rays. Hull-only ships supervise the class and hull center.
+We provide an ApexDet training variant that also learns from ships with hull-only annotations. Wake-paired ships supervise the class, location, and two wake rays. Hull-only ships supervise the class and hull center.
 
 Training configurations are available for [768 × 768](configs/apexdet_mixed.yml) and [640 × 640](configs/apexdet_mixed_640.yml) inputs.
 
